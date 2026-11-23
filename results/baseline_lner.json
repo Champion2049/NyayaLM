@@ -1,0 +1,29 @@
+{
+ "model": "word-feature logreg (BIO)",
+ "test_strict_macro_f1": 26.46,
+ "test_strict_micro_f1": 38.65,
+ "folds": [
+  24.76,
+  26.48,
+  28.13
+ ],
+ "per_label": {
+  "APP": 1.01,
+  "RESP": 6.69,
+  "A.COUNSEL": 12.83,
+  "R.COUNSEL": 12.5,
+  "JUDGE": 33.94,
+  "WIT": 0.0,
+  "AUTH": 23.17,
+  "COURT": 73.91,
+  "STAT": 46.36,
+  "PREC": 7.89,
+  "DATE": 87.28,
+  "CASENO": 11.91
+ },
+ "sota": [
+  "strict macro-F1",
+  48.58,
+  "InLegalBERT + CRF"
+ ]
+}

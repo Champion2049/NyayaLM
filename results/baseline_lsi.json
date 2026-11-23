@@ -1,0 +1,12 @@
+{
+ "model": "tfidf one-vs-rest logreg",
+ "threshold": 0.55,
+ "dev_macro_f1": 40.4,
+ "test_macro_f1": 40.45,
+ "test_micro_f1": 50.0,
+ "sota": [
+  "macro-F1",
+  28.08,
+  "LeSICiN"
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "test_strict_macro_f1": 43.86,
+ "test_strict_micro_f1": 53.95,
+ "folds": [
+  43.84,
+  44.65,
+  43.07
+ ],
+ "per_label": {
+  "APP": 15.13,
+  "RESP": 19.25,
+  "A.COUNSEL": 36.71,
+  "R.COUNSEL": 38.82,
+  "JUDGE": 53.49,
+  "WIT": 16.19,
+  "AUTH": 35.25,
+  "COURT": 76.14,
+  "STAT": 65.73,
+  "PREC": 33.59,
+  "DATE": 87.09,
+  "CASENO": 48.9
+ },
+ "folds_detail": [
+  {
+   "macro_f1": 43.844325921120756,
+   "per_label": {
+    "APP": 19.28,
+    "RESP": 21.14,
+    "A.COUNSEL": 37.74,
+    "R.COUNSEL": 35.78,
+    "JUDGE": 54.74,
+    "WIT": 17.86,
+    "AUTH": 33.75,
+    "COURT": 69.7,
+    "STAT": 61.19,
+    "PREC": 31.82,
+    "DATE": 87.37,
+    "CASENO": 55.77
+   },
+   "micro_f1": 52.37472766884531,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.3668,
+     "val": 29.2562,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.071,
+     "val": 35.5882,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.0417,
+     "val": 41.3936,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0247,
+     "val": 44.2833,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0152,
+     "val": 42.4441,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.0101,
+     "val": 48.8972,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0052,
+     "val": 49.1561,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 8,
+     "train_loss": 0.0033,
+     "val": 49.0497,
+     "minutes": 0.3
+    }
+   ]
+  },
+  {
+   "macro_f1": 44.65446657700565,
+   "per_label": {
+    "APP": 18.71,
+    "RESP": 17.68,
+    "A.COUNSEL": 39.86,
+    "R.COUNSEL": 42.91,
+    "JUDGE": 57.32,
+    "WIT": 18.54,
+    "AUTH": 30.75,
+    "COURT": 80.27,
+    "STAT": 68.17,
+    "PREC": 35.91,
+    "DATE": 86.29,
+    "CASENO": 39.44
+   },
+   "micro_f1": 54.27264020432053,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.4219,
+     "val": 38.2443,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.0695,
+     "val": 42.734,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.0404,
+     "val": 39.7746,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0239,
+     "val": 46.5286,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0139,
+     "val": 46.9245,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.0086,
+     "val": 49.2204,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0056,
+     "val": 48.9366,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 8,
+     "train_loss": 0.0031,
+     "val": 51.3516,
+     "minutes": 0.3
+    }
+   ]
+  },
+  {
+   "macro_f1": 43.07134035839632,
+   "per_label": {
+    "APP": 7.41,
+    "RESP": 18.92,
+    "A.COUNSEL": 32.54,
+    "R.COUNSEL": 37.76,
+    "JUDGE": 48.41,
+    "WIT": 12.18,
+    "AUTH": 41.25,
+    "COURT": 78.44,
+    "STAT": 67.84,
+    "PREC": 33.03,
+    "DATE": 87.61,
+    "CASENO": 51.48
+   },
+   "micro_f1": 55.202533027623105,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.3967,
+     "val": 36.8034,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.075,
+     "val": 32.2782,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.0452,
+     "val": 39.9279,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0259,
+     "val": 47.0446,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0162,
+     "val": 34.4914,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.0097,
+     "val": 40.8316,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0056,
+     "val": 44.2012,
+     "minutes": 0.3
+    }
+   ]
+  }
+ ],
+ "task": "lner",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 5e-05,
+ "sota": [
+  "strict macro-F1",
+  48.58,
+  "InLegalBERT + CRF"
+ ]
+}

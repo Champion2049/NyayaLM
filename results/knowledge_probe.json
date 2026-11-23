@@ -1,0 +1,376 @@
+{
+ "runs/pretrain/step_004578.pt": {
+  "step": 4578,
+  "params_m": 109.5,
+  "accuracy": 0.9,
+  "items": [
+   {
+    "prompt": "The punishment for murder is provided under Section",
+    "gold": "302",
+    "pick": "302",
+    "ok": true
+   },
+   {
+    "prompt": "Cheating and dishonestly inducing delivery of property is punishable under Section",
+    "gold": "420",
+    "pick": "420",
+    "ok": true
+   },
+   {
+    "prompt": "Attempt to murder is punishable under Section",
+    "gold": "307",
+    "pick": "307",
+    "ok": true
+   },
+   {
+    "prompt": "Cruelty by the husband or relatives of the husband is an offence under Section",
+    "gold": "498A",
+    "pick": "498A",
+    "ok": true
+   },
+   {
+    "prompt": "Dowry death is defined in Section",
+    "gold": "304B",
+    "pick": "307",
+    "ok": false
+   },
+   {
+    "prompt": "Theft is punishable under Section",
+    "gold": "379",
+    "pick": "302",
+    "ok": false
+   },
+   {
+    "prompt": "An application for anticipatory bail is made under Section",
+    "gold": "438",
+    "pick": "438",
+    "ok": true
+   },
+   {
+    "prompt": "The inherent powers of the High Court are saved by Section",
+    "gold": "482",
+    "pick": "438",
+    "ok": false
+   },
+   {
+    "prompt": "Maintenance of wives, children and parents is provided under Section",
+    "gold": "125",
+    "pick": "125",
+    "ok": true
+   },
+   {
+    "prompt": "The writ petition has been filed under Article",
+    "gold": "226",
+    "pick": "226",
+    "ok": true
+   },
+   {
+    "prompt": "No person shall be deprived of his life or personal liberty except according to procedure established by law, as guaranteed by Article",
+    "gold": "21",
+    "pick": "21",
+    "ok": true
+   },
+   {
+    "prompt": "This appeal by special leave arises under Article",
+    "gold": "136",
+    "pick": "136",
+    "ok": true
+   },
+   {
+    "prompt": "Equality before the law and equal protection of the laws is guaranteed by Article",
+    "gold": "14",
+    "pick": "14",
+    "ok": true
+   },
+   {
+    "prompt": "Dishonour of a cheque for insufficiency of funds is an offence under Section",
+    "gold": "138",
+    "pick": "138",
+    "ok": true
+   },
+   {
+    "prompt": "A dying declaration is relevant under Section 32 of the Indian",
+    "gold": "Evidence Act",
+    "pick": "Evidence Act",
+    "ok": true
+   },
+   {
+    "prompt": "The Code of Criminal Procedure,",
+    "gold": "1973",
+    "pick": "1973",
+    "ok": true
+   },
+   {
+    "prompt": "The Indian Penal Code,",
+    "gold": "1860",
+    "pick": "1860",
+    "ok": true
+   },
+   {
+    "prompt": "The Indian Evidence Act,",
+    "gold": "1872",
+    "pick": "1872",
+    "ok": true
+   },
+   {
+    "prompt": "The Code of Civil Procedure,",
+    "gold": "1908",
+    "pick": "1908",
+    "ok": true
+   },
+   {
+    "prompt": "Order XXXIX Rules 1 and 2 of the Code of Civil Procedure deal with the grant of temporary",
+    "gold": "injunction",
+    "pick": "injunction",
+    "ok": true
+   },
+   {
+    "prompt": "Section 5 of the Limitation Act provides for condonation of",
+    "gold": "delay",
+    "pick": "delay",
+    "ok": true
+   },
+   {
+    "prompt": "The prosecution must prove its case beyond reasonable",
+    "gold": "doubt",
+    "pick": "doubt",
+    "ok": true
+   },
+   {
+    "prompt": "The plea is barred by the principle of res",
+    "gold": "judicata",
+    "pick": "judicata",
+    "ok": true
+   },
+   {
+    "prompt": "The rule of natural justice, audi alteram",
+    "gold": "partem",
+    "pick": "partem",
+    "ok": true
+   },
+   {
+    "prompt": "In Kesavananda Bharati v. State of Kerala, this Court propounded the doctrine of the basic",
+    "gold": "structure",
+    "pick": "structure",
+    "ok": true
+   },
+   {
+    "prompt": "Maneka Gandhi v. Union of",
+    "gold": "India",
+    "pick": "India",
+    "ok": true
+   },
+   {
+    "prompt": "The petitioner was arrested under the Narcotic Drugs and Psychotropic Substances Act, and the rigours of Section",
+    "gold": "37",
+    "pick": "37",
+    "ok": true
+   },
+   {
+    "prompt": "A first information report is registered under Section",
+    "gold": "154",
+    "pick": "154",
+    "ok": true
+   },
+   {
+    "prompt": "The accused were charged under Section 302 read with Section",
+    "gold": "34",
+    "pick": "34",
+    "ok": true
+   },
+   {
+    "prompt": "Rape is punishable under Section",
+    "gold": "376",
+    "pick": "376",
+    "ok": true
+   }
+  ]
+ },
+ "runs/dryrun/step_000572.pt": {
+  "step": 572,
+  "params_m": 42.1,
+  "accuracy": 0.8,
+  "items": [
+   {
+    "prompt": "The punishment for murder is provided under Section",
+    "gold": "302",
+    "pick": "302",
+    "ok": true
+   },
+   {
+    "prompt": "Cheating and dishonestly inducing delivery of property is punishable under Section",
+    "gold": "420",
+    "pick": "302",
+    "ok": false
+   },
+   {
+    "prompt": "Attempt to murder is punishable under Section",
+    "gold": "307",
+    "pick": "307",
+    "ok": true
+   },
+   {
+    "prompt": "Cruelty by the husband or relatives of the husband is an offence under Section",
+    "gold": "498A",
+    "pick": "302",
+    "ok": false
+   },
+   {
+    "prompt": "Dowry death is defined in Section",
+    "gold": "304B",
+    "pick": "307",
+    "ok": false
+   },
+   {
+    "prompt": "Theft is punishable under Section",
+    "gold": "379",
+    "pick": "302",
+    "ok": false
+   },
+   {
+    "prompt": "An application for anticipatory bail is made under Section",
+    "gold": "438",
+    "pick": "438",
+    "ok": true
+   },
+   {
+    "prompt": "The inherent powers of the High Court are saved by Section",
+    "gold": "482",
+    "pick": "482",
+    "ok": true
+   },
+   {
+    "prompt": "Maintenance of wives, children and parents is provided under Section",
+    "gold": "125",
+    "pick": "125",
+    "ok": true
+   },
+   {
+    "prompt": "The writ petition has been filed under Article",
+    "gold": "226",
+    "pick": "226",
+    "ok": true
+   },
+   {
+    "prompt": "No person shall be deprived of his life or personal liberty except according to procedure established by law, as guaranteed by Article",
+    "gold": "21",
+    "pick": "21",
+    "ok": true
+   },
+   {
+    "prompt": "This appeal by special leave arises under Article",
+    "gold": "136",
+    "pick": "136",
+    "ok": true
+   },
+   {
+    "prompt": "Equality before the law and equal protection of the laws is guaranteed by Article",
+    "gold": "14",
+    "pick": "14",
+    "ok": true
+   },
+   {
+    "prompt": "Dishonour of a cheque for insufficiency of funds is an offence under Section",
+    "gold": "138",
+    "pick": "138",
+    "ok": true
+   },
+   {
+    "prompt": "A dying declaration is relevant under Section 32 of the Indian",
+    "gold": "Evidence Act",
+    "pick": "Evidence Act",
+    "ok": true
+   },
+   {
+    "prompt": "The Code of Criminal Procedure,",
+    "gold": "1973",
+    "pick": "1973",
+    "ok": true
+   },
+   {
+    "prompt": "The Indian Penal Code,",
+    "gold": "1860",
+    "pick": "1860",
+    "ok": true
+   },
+   {
+    "prompt": "The Indian Evidence Act,",
+    "gold": "1872",
+    "pick": "1872",
+    "ok": true
+   },
+   {
+    "prompt": "The Code of Civil Procedure,",
+    "gold": "1908",
+    "pick": "1908",
+    "ok": true
+   },
+   {
+    "prompt": "Order XXXIX Rules 1 and 2 of the Code of Civil Procedure deal with the grant of temporary",
+    "gold": "injunction",
+    "pick": "injunction",
+    "ok": true
+   },
+   {
+    "prompt": "Section 5 of the Limitation Act provides for condonation of",
+    "gold": "delay",
+    "pick": "delay",
+    "ok": true
+   },
+   {
+    "prompt": "The prosecution must prove its case beyond reasonable",
+    "gold": "doubt",
+    "pick": "doubt",
+    "ok": true
+   },
+   {
+    "prompt": "The plea is barred by the principle of res",
+    "gold": "judicata",
+    "pick": "judicata",
+    "ok": true
+   },
+   {
+    "prompt": "The rule of natural justice, audi alteram",
+    "gold": "partem",
+    "pick": "partem",
+    "ok": true
+   },
+   {
+    "prompt": "In Kesavananda Bharati v. State of Kerala, this Court propounded the doctrine of the basic",
+    "gold": "structure",
+    "pick": "structure",
+    "ok": true
+   },
+   {
+    "prompt": "Maneka Gandhi v. Union of",
+    "gold": "India",
+    "pick": "India",
+    "ok": true
+   },
+   {
+    "prompt": "The petitioner was arrested under the Narcotic Drugs and Psychotropic Substances Act, and the rigours of Section",
+    "gold": "37",
+    "pick": "37",
+    "ok": true
+   },
+   {
+    "prompt": "A first information report is registered under Section",
+    "gold": "154",
+    "pick": "138",
+    "ok": false
+   },
+   {
+    "prompt": "The accused were charged under Section 302 read with Section",
+    "gold": "34",
+    "pick": "34",
+    "ok": true
+   },
+   {
+    "prompt": "Rape is punishable under Section",
+    "gold": "376",
+    "pick": "420",
+    "ok": false
+   }
+  ]
+ }
+}

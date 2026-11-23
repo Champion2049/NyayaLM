@@ -1,0 +1,21 @@
+# Dry run (PLAN.md 7.4): the whole pipeline with a small model on ~300M tokens, about 40-45 minutes.
+# Everything not listed here comes from pretrain.yaml.
+inherit: pretrain.yaml
+
+model:
+  n_layer: 8
+  d_model: 512
+  n_head: 8
+  ffn_hidden: 1408        # ~8/3 x 512, rounded to a multiple of 64
+
+train:
+  micro_batch: 16
+  grad_accum: 32          # 16 x 1024 x 32 = 524,288 tokens per step, same as the full run
+  total_tokens: 300000000
+  max_steps: 572
+  lr_peak: 1.0e-3         # small models tolerate a higher peak
+  lr_min: 1.0e-4
+  warmup_steps: 50
+  eval_every: 100
+  eval_tokens: 1000000
+  ckpt_every: 100

@@ -1,0 +1,57 @@
+{
+ "ctx_tokens": 2048,
+ "threshold": 0.55,
+ "dev_macro_f1": 39.07,
+ "test_macro_f1": 38.98,
+ "test_micro_f1": 48.0,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3337,
+   "val": 31.942,
+   "minutes": 15.7
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2496,
+   "val": 36.0962,
+   "minutes": 15.7
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.2079,
+   "val": 37.8402,
+   "minutes": 15.6
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.1689,
+   "val": 39.0709,
+   "minutes": 15.6
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.1382,
+   "val": 38.9752,
+   "minutes": 15.6
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.1179,
+   "val": 38.9334,
+   "minutes": 15.6
+  }
+ ],
+ "task": "lsi",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 5e-05,
+ "dropout": 0.1,
+ "max_epochs": 6,
+ "patience": 2,
+ "sota": [
+  "macro-F1",
+  28.08,
+  "LeSICiN"
+ ]
+}

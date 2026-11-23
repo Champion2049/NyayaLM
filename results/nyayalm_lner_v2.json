@@ -1,0 +1,331 @@
+{
+ "test_strict_macro_f1": 45.27,
+ "test_strict_micro_f1": 55.12,
+ "folds": [
+  44.8,
+  45.08,
+  45.93
+ ],
+ "per_label": {
+  "APP": 17.21,
+  "RESP": 18.16,
+  "A.COUNSEL": 38.41,
+  "R.COUNSEL": 37.14,
+  "JUDGE": 56.69,
+  "WIT": 20.96,
+  "AUTH": 35.84,
+  "COURT": 76.19,
+  "STAT": 67.59,
+  "PREC": 36.62,
+  "DATE": 86.97,
+  "CASENO": 51.46
+ },
+ "folds_detail": [
+  {
+   "macro_f1": 44.80324039345934,
+   "per_label": {
+    "APP": 18.41,
+    "RESP": 16.81,
+    "A.COUNSEL": 39.58,
+    "R.COUNSEL": 42.51,
+    "JUDGE": 59.59,
+    "WIT": 15.74,
+    "AUTH": 41.04,
+    "COURT": 69.98,
+    "STAT": 60.41,
+    "PREC": 28.16,
+    "DATE": 86.34,
+    "CASENO": 59.05
+   },
+   "micro_f1": 52.727469905650146,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.4543,
+     "val": 28.0813,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.0779,
+     "val": 37.4264,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.0471,
+     "val": 38.4258,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0294,
+     "val": 42.5643,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0186,
+     "val": 40.6614,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.0138,
+     "val": 41.1554,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0081,
+     "val": 45.3447,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 8,
+     "train_loss": 0.0061,
+     "val": 48.1548,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 9,
+     "train_loss": 0.004,
+     "val": 46.8524,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 10,
+     "train_loss": 0.0025,
+     "val": 46.0103,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 11,
+     "train_loss": 0.002,
+     "val": 45.491,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 12,
+     "train_loss": 0.0012,
+     "val": 44.8554,
+     "minutes": 0.3
+    }
+   ]
+  },
+  {
+   "macro_f1": 45.08131283833918,
+   "per_label": {
+    "APP": 25.2,
+    "RESP": 19.62,
+    "A.COUNSEL": 34.08,
+    "R.COUNSEL": 30.95,
+    "JUDGE": 58.25,
+    "WIT": 23.85,
+    "AUTH": 32.02,
+    "COURT": 80.95,
+    "STAT": 71.85,
+    "PREC": 37.45,
+    "DATE": 86.55,
+    "CASENO": 40.19
+   },
+   "micro_f1": 55.42117547209845,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.528,
+     "val": 35.7145,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.0773,
+     "val": 42.169,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.0455,
+     "val": 40.4084,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0281,
+     "val": 38.6221,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0185,
+     "val": 44.6885,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.012,
+     "val": 50.9607,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0083,
+     "val": 51.7599,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 8,
+     "train_loss": 0.006,
+     "val": 48.326,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 9,
+     "train_loss": 0.0042,
+     "val": 45.1744,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 10,
+     "train_loss": 0.0026,
+     "val": 47.8466,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 11,
+     "train_loss": 0.0024,
+     "val": 52.0379,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 12,
+     "train_loss": 0.0014,
+     "val": 49.3906,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 13,
+     "train_loss": 0.0007,
+     "val": 51.7576,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 14,
+     "train_loss": 0.0005,
+     "val": 53.5335,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 15,
+     "train_loss": 0.0003,
+     "val": 54.4201,
+     "minutes": 0.3
+    }
+   ]
+  },
+  {
+   "macro_f1": 45.92554004073159,
+   "per_label": {
+    "APP": 8.02,
+    "RESP": 18.04,
+    "A.COUNSEL": 41.58,
+    "R.COUNSEL": 37.95,
+    "JUDGE": 52.24,
+    "WIT": 23.3,
+    "AUTH": 34.45,
+    "COURT": 77.65,
+    "STAT": 70.5,
+    "PREC": 44.24,
+    "DATE": 88.02,
+    "CASENO": 55.13
+   },
+   "micro_f1": 57.19823409066437,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 0.4945,
+     "val": 32.3199,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 2,
+     "train_loss": 0.0848,
+     "val": 36.2953,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 3,
+     "train_loss": 0.05,
+     "val": 41.4035,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 4,
+     "train_loss": 0.0303,
+     "val": 52.0708,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 5,
+     "train_loss": 0.0193,
+     "val": 44.7806,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 6,
+     "train_loss": 0.0129,
+     "val": 39.9664,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 7,
+     "train_loss": 0.0086,
+     "val": 44.6572,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 8,
+     "train_loss": 0.0062,
+     "val": 52.6963,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 9,
+     "train_loss": 0.005,
+     "val": 49.4356,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 10,
+     "train_loss": 0.0028,
+     "val": 46.6963,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 11,
+     "train_loss": 0.0024,
+     "val": 47.0569,
+     "minutes": 0.3
+    },
+    {
+     "epoch": 12,
+     "train_loss": 0.0014,
+     "val": 49.1627,
+     "minutes": 0.3
+    }
+   ]
+  }
+ ],
+ "task": "lner",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 5e-05,
+ "dropout": 0.1,
+ "max_epochs": 15,
+ "patience": 4,
+ "sota": [
+  "strict macro-F1",
+  48.58,
+  "InLegalBERT + CRF"
+ ]
+}

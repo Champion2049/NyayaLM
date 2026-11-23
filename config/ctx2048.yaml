@@ -1,0 +1,26 @@
+# Phase 5 (PLAN.md section 8): extend the context from 1,024 to 2,048 tokens.
+# Continue from the final pretraining weights on legal text only, 200M tokens, constant low learning rate.
+inherit: pretrain.yaml
+
+model:
+  max_seq_len: 2048
+
+data:
+  sources:
+    web: {weight: 0.0}       # legal only; weights proportional to unique tokens (273M SC, 157M HC)
+    sc:  {weight: 0.635}
+    hc:  {weight: 0.365}
+
+train:
+  init_from: runs/pretrain/step_004578.pt
+  seq_len: 2048
+  micro_batch: 4
+  grad_accum: 64          # 4 x 2048 x 64 = 524,288 tokens per step, as in pretraining
+  total_tokens: 200000000
+  max_steps: 381
+  lr_peak: 6.0e-5
+  lr_min: 6.0e-5          # constant after warmup
+  warmup_steps: 20
+  eval_every: 100
+  ckpt_every: 100
+  seed: 2048              # different windows from pretraining

@@ -1,0 +1,46 @@
+{
+ "dev_macro_f1": 42.74,
+ "test_macro_f1": 43.12,
+ "test_macro_f1_by_domain": {
+  "CL": 39.49,
+  "IT": 46.62
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.6005,
+   "val": 40.6535,
+   "minutes": 1.9
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.8573,
+   "val": 42.737,
+   "minutes": 2.0
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.5551,
+   "val": 40.4698,
+   "minutes": 2.0
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.385,
+   "val": 40.9438,
+   "minutes": 2.0
+  }
+ ],
+ "task": "rr",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 2e-05,
+ "dropout": 0.2,
+ "max_epochs": 6,
+ "patience": 2,
+ "sota": [
+  "macro-F1",
+  69.01,
+  "MTL-BERT"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "legal": {
+  "docs": 500,
+  "roundtrip_failures": 0,
+  "tokens_per_word": 1.466
+ },
+ "web": {
+  "docs": 500,
+  "roundtrip_failures": 0,
+  "tokens_per_word": 1.46
+ }
+}

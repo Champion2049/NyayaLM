@@ -1,0 +1,12 @@
+{
+ "model": "tfidf+context+position logreg",
+ "C": 0.5,
+ "dev_macro_f1": 43.18,
+ "test_macro_f1": 40.08,
+ "test_sentences": 2197,
+ "sota": [
+  "macro-F1",
+  69.01,
+  "MTL-BERT"
+ ]
+}

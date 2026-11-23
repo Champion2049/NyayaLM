@@ -1,0 +1,10 @@
+data/
+runs/
+__pycache__/
+*.pyc
+*.part
+.venv/
+.pytest_cache/
+.claude/
+results/smoke_*.json
+*.log

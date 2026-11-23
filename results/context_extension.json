@@ -1,0 +1,18 @@
+{
+ "runs/export/nyayalm-110m.pt": {
+  "trained_ctx": 1024,
+  "loss_0_1023": 2.3085,
+  "loss_1024_2047": 3.6317,
+  "ppl_0_1023": 10.06,
+  "ppl_1024_2047": 37.78,
+  "passes_gate5": false
+ },
+ "runs/export/nyayalm-110m-2k.pt": {
+  "trained_ctx": 2048,
+  "loss_0_1023": 2.2922,
+  "loss_1024_2047": 2.1879,
+  "ppl_0_1023": 9.9,
+  "ppl_1024_2047": 8.92,
+  "passes_gate5": true
+ }
+}

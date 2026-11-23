@@ -1,0 +1,36 @@
+{
+ "ctx_tokens": 2048,
+ "threshold": 0.55,
+ "dev_macro_f1": 38.25,
+ "test_macro_f1": 38.13,
+ "test_micro_f1": 47.48,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3226,
+   "val": 32.5084,
+   "minutes": 15.7
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2425,
+   "val": 36.2572,
+   "minutes": 15.7
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.202,
+   "val": 38.2515,
+   "minutes": 15.6
+  }
+ ],
+ "task": "lsi",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 5e-05,
+ "sota": [
+  "macro-F1",
+  28.08,
+  "LeSICiN"
+ ]
+}

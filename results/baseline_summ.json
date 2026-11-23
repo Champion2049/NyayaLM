@@ -1,0 +1,19 @@
+{
+ "word_budget": 550,
+ "lead_k": {
+  "rouge1": 0.4653,
+  "rouge2": 0.2158,
+  "rougeL": 0.2261
+ },
+ "textrank": {
+  "rouge1": 0.5317,
+  "rouge2": 0.2903,
+  "rougeL": 0.2814
+ },
+ "reference_words_median": 598,
+ "sota": [
+  "ROUGE-L",
+  0.33,
+  "Legal LED"
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "ctx_tokens": 2048,
+ "summary_max_tokens": 700,
+ "decoding": "beam 4, no-repeat-3gram, min 100 tokens",
+ "test_rouge": {
+  "rouge1": 0.499,
+  "rouge2": 0.2597,
+  "rougeL": 0.2603
+ },
+ "val_loss": 1.8533,
+ "mean_words": 436.0,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 2.1405,
+   "val": -1.8862,
+   "minutes": 6.4
+  },
+  {
+   "epoch": 2,
+   "train_loss": 1.9334,
+   "val": -1.8578,
+   "minutes": 6.4
+  },
+  {
+   "epoch": 3,
+   "train_loss": 1.841,
+   "val": -1.8533,
+   "minutes": 6.4
+  }
+ ],
+ "task": "summ",
+ "ckpt": "runs/export/nyayalm-110m-2k.pt",
+ "seed": 1337,
+ "lr": 5e-05,
+ "sota": [
+  "ROUGE-L",
+  0.33,
+  "Legal LED"
+ ]
+}

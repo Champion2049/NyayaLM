@@ -1,0 +1,782 @@
+<title>Market Gap Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a field atlas. Long-form report column, with a ranked index table and filterable gap entries in the middle. */
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#16202A; --muted:#5A6672; --line:#DAE0E6; --soft:#EAEFF3;
+  --accent:#0B6B6B; --accent-soft:#DCEFEE; --india:#B86A00; --india-soft:#FBEFD9;
+  --strong:#1E7A4C; --moderate:#9A6200; --weak:#B0413A;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1317; --surface:#151C21; --ink:#E5EBEF; --muted:#94A2AD; --line:#26323B; --soft:#1C252C;
+  --accent:#4DBDB5; --accent-soft:#16312F; --india:#F0A848; --india-soft:#33260F;
+  --strong:#5CC08A; --moderate:#E2A83E; --weak:#E9796E; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1317; --surface:#151C21; --ink:#E5EBEF; --muted:#94A2AD; --line:#26323B; --soft:#1C252C;
+  --accent:#4DBDB5; --accent-soft:#16312F; --india:#F0A848; --india-soft:#33260F;
+  --strong:#5CC08A; --moderate:#E2A83E; --weak:#E9796E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.prose{max-width:68ch;display:grid;gap:12px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header.top{padding-block:48px 28px;display:grid;gap:18px;border-bottom:1px solid var(--line)}
+header.top .lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:14px;border-bottom:1px solid var(--line);font-size:.9rem}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{padding-block:40px 8px;display:grid;gap:18px;scroll-margin-top:12px}
+.patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pattern{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:6px;align-content:start;min-width:0}
+.pattern h3{font-size:1.02rem}
+.pattern p{color:var(--muted);font-size:.93rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted);align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.off{color:var(--strong);border-color:color-mix(in srgb,var(--strong) 45%,transparent)}
+.tag.sur{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.tag.rep{color:var(--muted)}
+.tag.ven{color:var(--weak);border-color:color-mix(in srgb,var(--weak) 40%,transparent)}
+.tag.bg{color:var(--moderate);border-color:color-mix(in srgb,var(--moderate) 45%,transparent)}
+.tag.dated{color:var(--moderate);border-style:dashed}
+.str{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:4px;font-weight:600}
+.str.Strong{background:color-mix(in srgb,var(--strong) 16%,transparent);color:var(--strong)}
+.str.Moderate{background:color-mix(in srgb,var(--moderate) 16%,transparent);color:var(--moderate)}
+.str.Weak{background:color-mix(in srgb,var(--weak) 16%,transparent);color:var(--weak)}
+.india{background:var(--india-soft);color:var(--india);font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:4px;font-weight:600}
+/* ranking table */
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--soft);position:sticky;top:0}
+th button{all:unset;cursor:pointer}
+th button:hover{color:var(--ink)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:center}
+th.n{text-align:center}
+tr:last-child td{border-bottom:0}
+td a{text-decoration:none;color:var(--ink);font-weight:500}
+td a:hover{color:var(--accent);text-decoration:underline}
+.total{font-weight:700;color:var(--accent)}
+.pips{display:inline-flex;gap:2px;vertical-align:middle}
+.pips i{width:7px;height:12px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.9rem}
+.filters label{display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.filters select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.filters .count{margin-left:auto;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.filters button{font:inherit;font-size:.85rem;color:var(--accent);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+/* gap entries */
+.gaps{display:grid;gap:16px}
+.gap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:14px;scroll-margin-top:12px;min-width:0}
+.gap-head{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:start}
+.rank{font-family:var(--display);font-weight:700;font-size:1.6rem;color:var(--accent);line-height:1;min-width:2ch}
+.gap-head .titles{display:grid;gap:6px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sector{font-size:.78rem;color:var(--muted);background:var(--soft);padding:2px 8px;border-radius:4px}
+.scorebox{text-align:right;display:grid;gap:2px;justify-items:end}
+.scorebox .big{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--accent)}
+.scorebox .of{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.problem{font-size:1.02rem;max-width:75ch}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 26px}
+.field{display:grid;gap:3px;min-width:0}
+.field .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.field .v{font-size:.93rem}
+.field.wide{grid-column:1/-1}
+.evidence{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.evidence li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;font-size:.92rem}
+.evidence li .tag{justify-self:start}
+.verdict{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;align-items:baseline}
+.verdict b{font-weight:600}
+.dims{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted)}
+.dims span{display:inline-flex;gap:6px;align-items:center}
+.compact .gap .fields,.compact .gap .evidence-block,.compact .gap .verdict .long{display:none}
+/* lists */
+.ranked{counter-reset:r;list-style:none;margin:0;padding:0;display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.ranked li{counter-increment:r;display:grid;grid-template-columns:2.4ch 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.94rem}
+.ranked li:last-child{border-bottom:0}
+.ranked li::before{content:counter(r);font-family:var(--mono);color:var(--accent);font-weight:600}
+.ranked li .fig{font-family:var(--mono);font-weight:600}
+.ranked li p.sub{color:var(--muted);font-size:.86rem;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.plain{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:.94rem}
+.plain li::marker{color:var(--accent)}
+.crowd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.crowd .item{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;background:var(--surface);min-width:0}
+.crowd .item h3{font-size:.98rem}
+.crowd .item p{font-size:.88rem;color:var(--muted)}
+.why{font-size:.84rem;color:var(--ink)!important}
+.short{display:grid;gap:12px}
+.short .row{display:grid;grid-template-columns:auto 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px}
+.short .row .lbl{font-family:var(--mono);font-size:.78rem;color:var(--accent);font-weight:600;padding-top:3px}
+.short .row h3{font-size:1.02rem;margin-bottom:4px}
+.short .row p{font-size:.9rem;color:var(--muted)}
+.short .row p b{color:var(--ink);font-weight:600}
+.callout{background:var(--accent-soft);border-radius:10px;padding:14px 18px;font-size:.93rem;max-width:80ch}
+footer{padding-block:36px 0;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);margin-top:40px}
+@media (max-width:560px){
+  .gap{padding:16px}
+  .gap-head{grid-template-columns:auto 1fr}
+  .scorebox{grid-column:1/-1;justify-items:start;text-align:left;grid-auto-flow:column;align-items:baseline;gap:8px}
+  .evidence li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Discovery research · 20 Nov 2026 · India + global</div>
+  <h1>Market Gap Atlas</h1>
+  <p class="lede">A landscape of problems people already live with, where existing products and public systems fall short. It covers 18 sectors, ranks 20 gaps, and separates measured evidence from reporting and from inference. It does not pick a winner.</p>
+  <div class="meta">
+    <span><b>Scope</b> 18 sectors, about 55 targeted web searches</span>
+    <span><b>Ranked</b> 20 gaps, plus 10 investigated and set aside</span>
+    <span><b>Shortlist</b> 9 for deeper investigation</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#patterns">Cross-cutting patterns</a>
+  <a href="#index">Ranked index</a>
+  <a href="#gaps">The 20 gaps</a>
+  <a href="#costly">Most painful</a>
+  <a href="#segments">Underserved segments</a>
+  <a href="#unsolved">Solvable, not solved</a>
+  <a href="#india">India focus</a>
+  <a href="#smallteam">Small-team fit</a>
+  <a href="#setaside">Set aside</a>
+  <a href="#shortlist">Shortlist</a>
+  <a href="#method">Method and limits</a>
+</nav>
+
+<section id="patterns">
+  <div class="eyebrow">Read this first</div>
+  <h2>Five patterns behind most of the gaps</h2>
+  <div class="prose"><p>Across sectors, the same shapes kept recurring. These patterns are inferences drawn from the evidence below, not findings from any single source.</p></div>
+  <div class="patterns">
+    <div class="pattern"><h3>Rights on paper, not in practice</h3><p>The rule exists and is often good: a 3-hour cashless discharge limit, a 45-day MSME payment limit, free legal aid for about 80% of people, teachers exempted from clerical work. What's missing is a cheap way for the beneficiary to invoke it.</p></div>
+    <div class="pattern"><h3>Registration counted, outcome not</h3><p>Systems report sign-ups and closures: 100 crore ABHA-linked records, e-Shram cards issued, grievances "disposed" in 15 days. Whether care improved, a benefit arrived or a pothole got filled goes unmeasured.</p></div>
+    <div class="pattern"><h3>The document is the interface</h3><p>Policy wordings, tax notices, court orders and scheme forms are the actual point of contact, mostly in English or legal Hindi. About 10 to 11% of Indians speak English. Comprehension is normalised as the citizen's problem.</p></div>
+    <div class="pattern"><h3>Many hands, no shared status</h3><p>Scholarships, insurance claims and welfare payments pass through 3 to 6 parties. Each sees its own step. The person waiting sees nothing until the money fails to arrive.</p></div>
+    <div class="pattern"><h3>Burdens people have stopped noticing</h3><p>Teachers doing data entry, researchers spending about 40% of research time on admin, seniors relying on grandchildren for banking, suppliers accepting 90-day payment. These are rarely posted as complaints because people consider them normal.</p></div>
+  </div>
+</section>
+
+<section id="index">
+  <div class="eyebrow">Ranking</div>
+  <h2>Ranked index of the 20 gaps</h2>
+  <div class="prose">
+    <p>Each gap is scored 1 to 5 on five dimensions and summed to a total out of 25. Scores are judgement calls informed by the evidence, meant to make trade-offs visible rather than settle them. Click a column heading to sort.</p>
+  </div>
+  <div class="legend">
+    <span><b class="mono">Sev</b> severity when it happens</span>
+    <span><b class="mono">Freq</b> how often or how many</span>
+    <span><b class="mono">Open</b> lack of adequate alternatives (5 = wide open)</span>
+    <span><b class="mono">Dem</b> underserved demand</span>
+    <span><b class="mono">Imp</b> potential impact</span>
+  </div>
+  <div class="tablebox">
+    <table id="rankTable">
+      <thead><tr>
+        <th><button data-sort="rank">#</button></th>
+        <th><button data-sort="title">Gap</button></th>
+        <th class="n"><button data-sort="s0">Sev</button></th>
+        <th class="n"><button data-sort="s1">Freq</button></th>
+        <th class="n"><button data-sort="s2">Open</button></th>
+        <th class="n"><button data-sort="s3">Dem</button></th>
+        <th class="n"><button data-sort="s4">Imp</button></th>
+        <th class="n"><button data-sort="total">Total</button></th>
+        <th><button data-sort="strength">Evidence</button></th>
+        <th><button data-sort="fit">Small-team fit</button></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="gaps">
+  <div class="eyebrow">The landscape</div>
+  <h2>The 20 gaps, in detail</h2>
+  <div class="legend">
+    <span>Evidence labels:</span>
+    <span class="tag off">Official</span><span>government, regulator, audit or Parliament data</span>
+    <span class="tag sur">Survey</span><span>named survey with a stated sample</span>
+    <span class="tag rep">Reported</span><span>news or secondary summary</span>
+    <span class="tag ven">Vendor</span><span>source sells a solution</span>
+    <span class="tag bg">Background</span><span>prior knowledge, not re-verified here</span>
+    <span class="tag dated">Dated</span><span>older than 2023</span>
+  </div>
+  <div class="filters" role="group" aria-label="Filter gaps">
+    <label for="fSector">Sector
+      <select id="fSector"><option value="">All sectors</option></select></label>
+    <label for="fStrength">Evidence
+      <select id="fStrength"><option value="">Any</option><option>Strong</option><option>Moderate</option><option>Weak</option></select></label>
+    <label for="fFit">Small-team fit
+      <select id="fFit"><option value="">Any</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+    <label for="fIndia"><input type="checkbox" id="fIndia"> India-specific only</label>
+    <button type="button" id="compactBtn" aria-pressed="false">Compact view</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="gaps" id="gapList"></div>
+</section>
+
+<section id="costly">
+  <div class="eyebrow">Synthesis 2</div>
+  <h2>The 10 most painful or expensive problems</h2>
+  <div class="prose"><p>Ranked by measurable money or time at stake, regardless of whether a small team could address them. Figures come from the sources cited in the entries and in the set-aside section; several are estimates from secondary reporting.</p></div>
+  <ol class="ranked">
+    <li><div><span class="fig">₹20–30 lakh crore</span> MSME formal credit gap. Only about 14% of MSMEs access formal loans (Deloitte, March 2025).<p class="sub">Capital-heavy and licensed. Set aside for a small team.</p></div></li>
+    <li><div><span class="fig">₹1.53 lakh crore a year</span> post-harvest losses (NABCONS 2022 for the Agriculture Ministry).<p class="sub">Mostly a storage and logistics infrastructure problem.</p></div></li>
+    <li><div><span class="fig">₹22,000–31,000 crore</span> stuck in MSME delayed-payment disputes on Samadhaan, July to December 2025. <a href="#g2">Gap 2</a></div></li>
+    <li><div><span class="fig">~₹26,000 crore</span> in rejected health insurance claims in FY24, about 11% of claims. <a href="#g1">Gap 1</a></div></li>
+    <li><div><span class="fig">5.41 crore cases</span> pending across Indian courts (December 2025), 90% in district courts. <a href="#g6">Gap 6</a></div></li>
+    <li><div><span class="fig">₹3,579 crore</span> construction-worker cess held by Delhi's welfare board, with only 9.5 to 11.3% spent on welfare (CAG). <a href="#g3">Gap 3</a></div></li>
+    <li><div><span class="fig">~10% recovered</span> of ₹1,716 crore lost to fraud in Delhi, 2023 to 2025. Half of UPI fraud victims never file a complaint. <a href="#g8">Gap 8</a></div></li>
+    <li><div><span class="fig">13 hours a week</span> per US physician practice on prior authorisation; 94% of physicians link it to burnout (AMA 2025 survey).<p class="sub">Real and severe, but crowded and US-only. Set aside.</p></div></li>
+    <li><div><span class="fig">42–44% of research time</span> spent on administration by US federally funded researchers (FDP faculty workload surveys).<p class="sub">Set aside; incentives, not tooling, are the bottleneck.</p></div></li>
+    <li><div><span class="fig">Up to 14 months</span> wait for some crop insurance claims; ₹948 crore pending in Rajasthan alone (July 2025). <a href="#g13">Gap 13</a></div></li>
+  </ol>
+</section>
+
+<section id="segments">
+  <div class="eyebrow">Synthesis 3</div>
+  <h2>The 10 most underserved user segments</h2>
+  <div class="two">
+    <ol class="ranked">
+      <li><div><b>Deaf Indian Sign Language users.</b> Fewer than 300 certified interpreters for an estimated 1.8 to 18 million deaf people, concentrated in cities.<p class="sub"><a href="#g7">Gap 7</a></p></div></li>
+      <li><div><b>Construction and other informal workers.</b> Delhi renewed only 7.3% of registered construction workers against 74% nationally.<p class="sub"><a href="#g3">Gap 3</a></p></div></li>
+      <li><div><b>People 70 and older.</b> About 52% lower odds of banking online than people aged 50 to 59; 45% of seniors in a HelpAge sample never bank online.<p class="sub"><a href="#g9">Gap 9</a></p></div></li>
+      <li><div><b>SC, ST and OBC scholarship students.</b> About 89 lakh fewer beneficiaries across nine schemes between 2020-21 and 2024-25.<p class="sub"><a href="#g10">Gap 10</a></p></div></li>
+      <li><div><b>Litigants who qualify for free legal aid.</b> About 80% are eligible by statute; 15.5 lakh people used it in FY24.<p class="sub"><a href="#g6">Gap 6</a></p></div></li>
+    </ol>
+    <ol class="ranked" start="6" style="counter-reset:r 5">
+      <li><div><b>Blind and low-vision users of Indian-language interfaces.</b> Robotic, mispronouncing voices; government apps largely untested for screen readers.<p class="sub"><a href="#g7">Gap 7</a></p></div></li>
+      <li><div><b>Micro vendors too small to afford a CA.</b> The first to receive automated GST notices based on UPI totals.<p class="sub"><a href="#g5">Gap 5</a></p></div></li>
+      <li><div><b>Smallholder farmers in credit-tied trading relationships.</b> Only 22% of surveyed farmers in two states knew eNAM existed.<p class="sub"><a href="#g14">Gap 14</a></p></div></li>
+      <li><div><b>Gig and platform workers.</b> 5.12 lakh registered on e-Shram as of December 2025; about 15% of surveyed informal workers fully understood its benefits.<p class="sub"><a href="#g3">Gap 3</a></p></div></li>
+      <li><div><b>Government and aided colleges without admin staff.</b> Expected to produce the same accreditation evidence as private colleges that hire dedicated staff.<p class="sub"><a href="#g12">Gap 12</a></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="unsolved">
+  <div class="eyebrow">Synthesis 4</div>
+  <h2>Problems existing technology could solve but hasn't</h2>
+  <div class="prose">
+    <p>These are capabilities that already exist and are cheap, applied to problems where they have not been applied at the user's side. Most are workflow and data problems. Only some need language technology, noted where it does.</p>
+  </div>
+  <ul class="plain">
+    <li><b>Computing a person's statutory rights for them.</b> The MSMED Act's 45-day limit and compound interest, IRDAI's 3-hour discharge rule and the Model Tenancy Act's refund timeline are all computable from dates and amounts. No common tool computes them for the beneficiary and produces the filing. <a href="#g2">Gap 2</a>, <a href="#g1">Gap 1</a>, <a href="#g20">Gap 20</a></li>
+    <li><b>Explaining an official document in the reader's language.</b> Policy wordings, GST and income-tax notices, court orders and rejection letters. Translation and summarisation exist, but no accountable service applies them at the citizen side. <i>Language technology is central here.</i> <a href="#g1">Gap 1</a>, <a href="#g5">Gap 5</a>, <a href="#g6">Gap 6</a></li>
+    <li><b>Tracking status across a multi-party chain.</b> Scholarship, welfare and claim data already sit in portals. Nobody aggregates it for the person waiting, with the reason a step stalled. <a href="#g10">Gap 10</a>, <a href="#g3">Gap 3</a></li>
+    <li><b>Capturing evidence when the event happens.</b> A timestamped, geotagged photo costs nothing, yet crop loss, flat condition at move-in and accreditation evidence are still assembled from memory months or years later. <a href="#g13">Gap 13</a>, <a href="#g20">Gap 20</a>, <a href="#g12">Gap 12</a></li>
+    <li><b>Verifying that a closed complaint was actually resolved.</b> A citizen photo or confirmation at closure. Grievance systems measure disposal time instead. <a href="#g17">Gap 17</a></li>
+    <li><b>Measuring accessibility conformance of public apps.</b> Automated audit tools (axe, WAVE) and TalkBack testing are mature; India's GIGW guidelines are not measured or enforced against apps. <a href="#g7">Gap 7</a></li>
+    <li><b>Checking whether a recruiter or agent is real.</b> MEA's registered-agent list and company registries exist; job seekers contacted on WhatsApp have no quick way to check them. <a href="#g18">Gap 18</a></li>
+  </ul>
+</section>
+
+<section id="india">
+  <div class="eyebrow">Synthesis 5</div>
+  <h2>Problems particular to India and emerging markets</h2>
+  <div class="prose">
+    <p>India built strong digital rails: Aadhaar, UPI, ABHA, e-Shram, eCourts, NSP. The evidence suggests the rails work at scale for people who can use them, and that the gaps sit at the edges: understanding what the system says, correcting it when it's wrong, and contesting a decision. Use the "India-specific only" filter above to see the 16 gaps where the evidence is Indian.</p>
+  </div>
+  <ul class="plain">
+    <li><b>Assisted access is the real interface.</b> Common Service Centres, cyber cafés, college clerks and family members act as human middleware for most digital public services. They charge fees, make errors and are not designed for. (<a href="#g3">3</a>, <a href="#g9">9</a>, <a href="#g10">10</a>)</li>
+    <li><b>Language is a gate.</b> Government forms often come in English, Hindi and sometimes one regional language. Bhashini reports integration into over 50 platforms, but no independent evaluation of usage or outcomes turned up. (<a href="#g7">7</a>, <a href="#g5">5</a>, <a href="#g6">6</a>)</li>
+    <li><b>Authentication failure as exclusion.</b> Biometric and face-match failures cut off rations, pensions and scholarships. The strongest PDS data is from 2017 to 2019 and needs refreshing. (<a href="#g3">3</a>, <a href="#g10">10</a>)</li>
+    <li><b>Informal credit shapes behaviour.</b> Farmers owe commission agents; kiranas run udhaar ledgers. Products that ignore those relationships tend to be bypassed. (<a href="#g14">14</a>)</li>
+    <li><b>Regulatory shocks reach the smallest firms last.</b> GST notices driven by UPI data, Quality Control Orders and EU traceability rules arrive faster than micro businesses can learn about them. (<a href="#g5">5</a>, <a href="#g19">19</a>)</li>
+  </ul>
+</section>
+
+<section id="smallteam">
+  <div class="eyebrow">Synthesis 6</div>
+  <h2>Where a small team could plausibly differentiate</h2>
+  <div class="prose">
+    <p>Criteria: no licence needed to operate, users or buyers the team can reach, data that is public or user-supplied, and incumbents that leave a clear opening. Fit is about feasibility, not attractiveness. A high-fit gap can still be a poor market.</p>
+  </div>
+  <div class="two">
+    <div class="pattern"><h3>High fit</h3>
+      <ul class="plain">
+        <li><a href="#g12">College accreditation evidence</a>. The team has direct access to colleges and IQAC staff.</li>
+        <li><a href="#g1">Insurance claim comprehension</a>, consumer side. Policy wordings are public; no licence is needed to explain one.</li>
+        <li><a href="#g2">MSME receivables documentation</a>. Computable rules and an official filing route.</li>
+        <li><a href="#g4">Consumer complaint escalation</a>. Public escalation ladder; low cost to test.</li>
+        <li><a href="#g18">Recruiter and agent verification</a>. Public registries.</li>
+        <li><a href="#g6">Litigant-side court comprehension</a>, as long as it stays information rather than legal advice.</li>
+      </ul>
+    </div>
+    <div class="pattern"><h3>Harder for a small team</h3>
+      <ul class="plain">
+        <li>Anything selling to government (teacher workload, PDS, grievance systems). Long procurement and policy-driven demand.</li>
+        <li>Agriculture market access. Crowded agritech, and the binding constraint is credit, not information.</li>
+        <li>Indian Sign Language translation. High value, but needs deep community partnership and data that doesn't exist yet.</li>
+        <li>Credit, payments and insurance products. Licensed activities.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="setaside">
+  <div class="eyebrow">Investigated and set aside</div>
+  <h2>Real problems that are crowded, out of reach or thinly evidenced</h2>
+  <div class="prose"><p>These were researched with the same method. They are excluded from the 20 because the opening for a new entrant is small, not because the pain isn't real.</p></div>
+  <div class="crowd" id="crowdList"></div>
+</section>
+
+<section id="shortlist">
+  <div class="eyebrow">Conclusion</div>
+  <h2>Nine opportunities that deserve deeper investigation</h2>
+  <div class="prose">
+    <p>These combine strong or moderate evidence, a clear failure in current alternatives, and a plausible route for a small team. They are listed in index rank order, which is not a recommendation. Each comes with the open question that deeper research should answer first.</p>
+  </div>
+  <div class="short" id="shortList"></div>
+  <p class="callout">The most valuable next step for all nine is primary research. The web evidence establishes that the problems exist and are large. It cannot tell you how people actually experience them today, what they already pay, or who would switch. Ten conversations per shortlisted gap would add more than another round of desk research.</p>
+</section>
+
+<section id="method">
+  <div class="eyebrow">Method and limits</div>
+  <h2>How this was researched, and where it is weak</h2>
+  <div class="prose">
+    <p>About 55 web searches were run on 20 November 2026 across the 18 requested sectors, prioritising government data (Parliament answers, CAG audits, PIB, regulator figures), named surveys, and news reporting of user complaints. Each gap entry lists its sources with an evidence label.</p>
+    <p><b>Direct user voice is thinner than requested.</b> The search tool did not return Reddit or forum threads directly. User experiences here come from surveys, news reports that quote social media posts, and consumer complaint data. Reading r/IndianPersonalFinance, r/IndiaTax, r/LegalAdviceIndia, app-store reviews and CA forums by hand should be part of the next phase.</p>
+    <p><b>Competitor coverage is uneven.</b> Competitors were described from search results where possible. Some descriptions (marked Background) come from prior knowledge and were not re-checked; products were not tested hands-on.</p>
+    <p><b>Several figures are secondary.</b> Many numbers come from news or exam-prep summaries of primary reports and were not checked against the original PDFs. Some sources disagree, and the entries say so where they do. Some evidence is old: PDS exclusion data (2017–2019), the government app accessibility audit (2016) and NPPA hospital pricing (2018).</p>
+    <p><b>Scores are judgement.</b> Severity, frequency, openness, demand and impact are scored by reading the evidence, not from a formula. Use them to start an argument, not to end one.</p>
+  </div>
+</section>
+
+<footer>Prepared as discovery research for a three-person student team. No product, architecture or roadmap is proposed here, by design.</footer>
+</div>
+
+<script>
+const T={off:["off","Official"],sur:["sur","Survey"],rep:["rep","Reported"],ven:["ven","Vendor"],bg:["bg","Background"],dated:["dated","Dated"]};
+const G=[
+{id:1,title:"Health insurance claims: the discharge wait and the surprise deduction",sectors:["Healthcare administration","Financial services"],india:true,
+problem:"Insured patients wait hours for cashless discharge approval. After approval, many find deductions for \"non-payable\" items or partial approvals they could not have predicted from the policy wording, and few know how to contest them.",
+who:"Policyholders and their families at discharge; hospital insurance (TPA) desk staff. The comprehension problem has a close US parallel.",
+freq:"Every insured hospitalisation. Health grievances rose about 41% in FY25.",
+alts:"Hospital TPA desks; insurer apps; the IRDAI grievance system and Insurance Ombudsman (Bima Lokpal); paid complaint services such as Insurance Samadhan; escalation on social media, which in reported cases worked when formal routes didn't.",
+gap:"Rules exist (1-hour pre-authorisation, 3-hour discharge, specific rejection reasons, a Customer Information Sheet). Outcomes still lag. Neither patients nor hospital desks have a way to check a bill against the policy before discharge, hospital-side bill preparation is itself a delay source, and appeal routes are barely used.",
+ev:[["sur","LocalCircles survey: 6 in 10 claimants waited 6 to 48 hours for discharge.","https://www.outlookmoney.com/insurance/waiting-for-discharge-after-a-claim-heres-what-you-can-do"],
+["off","IRDAI master circular: decision within 1 hour at admission and 3 hours at discharge, with the insurer bearing extra costs beyond 3 hours (as reported).","https://www.outlookmoney.com/amp/story/personal-finance/cashless-discharge-delayed-beyond-three-hours-the-insurer-must-pay-extra-charges"],
+["rep","Health insurance grievances on claim settlement up 41% in FY25, per IRDAI data as reported.","https://www.angelone.in/news/personal-finance/irdai-data-reveals-41-spike-in-health-insurance-grievances-over-claim-settlements-in-fy25"],
+["rep","About 11% of health claims rejected in FY24, nearly ₹26,000 crore.","https://bimabazaar.com/journal-books/insurance-articles/health-insurance-claim-rejections-in-india-11-claims-denied-in-fy24-how-can-policyholders-safeguard-themselves"],
+["rep","A Reddit user reported ₹90,000 paid on a ₹1.14 lakh bill after deductions for consumables, dietitian and infection-control fees.","https://www.newsx.com/business/exclusive-delhi-man-alleges-star-health-rejected-rs-3-lakh-claim-after-years-of-premium-payments-230271/"],
+["rep","Mis-selling complaints up 11.2% year on year in Q2 2025 (Insurance Samadhan data).","https://www.businesstoday.in/personal-finance/insurance/story/insurance-complaints-surge-as-mis-selling-commission-driven-sales-take-centerstage-report-495555-2025-09-25"],
+["sur","US parallel: 69% of consumers with denied claims don't know they can appeal (KFF survey, 2023).","https://www.kff.org/affordable-care-act/issue-brief/consumer-survey-highlights-problems-with-denied-health-insurance-claims/"],
+["off","US parallel: fewer than 1% of denied ACA marketplace claims were appealed in 2023 (KFF analysis of CMS data).","https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2023/"]],
+cons:"Extra bed-days and stress at discharge, unexpected out-of-pocket costs, wrongly rejected claims left uncontested, falling trust in insurance.",
+benef:"Policyholders; hospitals (faster bed turnover); insurers with fewer escalated complaints; regulators.",
+verdict:"Genuine gap. Existing services cover escalation after the fact, not comprehension before it.",strength:"Strong",fit:"High",lang:"High: policy wording interpretation, regional languages",s:[5,4,3,4,5]},
+
+{id:2,title:"MSME receivables: payments small suppliers can't enforce",sectors:["Small and medium businesses","Financial services"],india:true,
+problem:"Micro and small suppliers wait months to be paid by larger buyers, including government bodies. The MSMED Act sets a 45-day limit and compound interest, but enforcing it means building a case, filing it and risking the customer.",
+who:"Micro and small manufacturers and service providers, especially those supplying PSUs, state governments and large companies.",
+freq:"Continuous. Over 2.18 lakh Samadhaan applications filed since 2017.",
+alts:"MSME ODR portal (replaced Samadhaan for new cases in October 2025); MSE Facilitation Councils; TReDS invoice-discounting platforms such as RXIL, M1xchange and Invoicemart, which need the buyer to participate (Background); the Form MSME-1 disclosure and the income-tax 43B(h) provision; ledger apps with payment reminders.",
+gap:"Existing tools finance invoices or send reminders. Few help a supplier compute what they are owed, assemble the evidence and file, and none fix the power imbalance with a buyer they can't afford to lose. About 40% of delayed amounts are owed by government agencies and PSUs.",
+ev:[["rep","₹22,363 crore pending in Samadhaan applications as of 17 July 2025, citing Parliament data; over 2.18 lakh applications since 2017.","https://blog.ipleaders.in/msme-samadhaan-delayed-payment-recovery/"],
+["rep","₹31,039 crore pending as of December 2025.","https://smestreet.in/infocus/delayed-payments-to-msmes-the-hidden-liquidity-crisis-india-must-urgently-fix-10533283"],
+["rep","Nearly 40% of delayed payments owed by government agencies and PSUs; state governments ₹3,170 crore, CPSEs ₹2,191 crore.","https://swarajyamag.com/amp/story/economy/beyond-gem-portal-why-msmes-are-still-waiting-for-their-money-from-government-buyers"],
+["rep","Samadhaan stopped new filings on 15 October 2025; new complaints go to the MSME ODR portal.","https://yourstory.com/2026/09/msme-odr-portal-small-businesses-recover-delayed-payments"],
+["rep","Earlier reading: ₹21,108 crore pending on the portal.","https://businessworld.in/article/pending-msme-payment-reaches-rs-21108-cr-data-537926"]],
+cons:"Working capital crunch, borrowing at informal rates, layoffs and closures among the smallest suppliers.",
+benef:"Micro and small suppliers; the lenders who finance them; the Ministry of MSME, which needs the ODR system to work.",
+verdict:"Genuine gap. Financing is served; enforcement support is not.",strength:"Strong",fit:"High",lang:"Medium: invoices and correspondence",s:[5,5,3,4,4]},
+
+{id:3,title:"Welfare entitlements that don't reach the people they're for",sectors:["Government and public services","Multilingual and regional-language services"],india:true,
+problem:"Benefits for informal workers, ration holders and pensioners depend on registration, renewal and authentication steps that many eligible people can't complete. Funds sit unspent while workers drop out of the system.",
+who:"Construction workers, gig and platform workers, ration-card households, rural pensioners.",
+freq:"Recurring: annual renewals, life certificates every November, monthly rations.",
+alts:"Common Service Centres and cyber cafés (fee-based); unions and NGOs; Haqdarshak, an agent-based welfare access organisation (Background); UMANG and state portals; bank and post-office doorstep help for life certificates.",
+gap:"Systems are built for first registration, not for continuity: renewals, corrections and failed authentication. Workers rarely learn why a benefit stalled. Intermediaries fill the gap at a cost and with errors.",
+ev:[["off","CAG audit (tabled August 2025): Delhi's construction welfare board collected ₹3,579 crore by March 2023 and spent 9.5 to 11.3% of receipts on welfare.","https://www.outlookbusiness.com/news/delhi-cm-tables-cag-audit-report-on-welfare-of-construction-workers-in-assembly"],
+["off","Same audit: registration renewal of 7.3% in Delhi against 74% nationally, plus ghost and duplicate registrations.","https://countercurrents.org/2025/08/audit-findings-confirm-construction-workers-of-delhi-were-deprived-of-welfare-provisions-mandated-by-law-for-years/"],
+["rep","Goa collected ₹600 crore in construction cess up to June 2025 with dismally low worker registration.","https://therealtytoday.com/news/trending/goa-collects-600-crore-for-construction-workers-yet-basic-infrastructure-remains-absent/"],
+["off","About 5.12 lakh platform workers registered on e-Shram as of 1 December 2025, against more than 31 crore unorganised workers overall.","https://labour.gov.in/sites/default/files/pib2196927.pdf"],
+["sur","Field survey of 400 informal workers in Gurugram: 15% fully aware of e-Shram's objectives and benefits.","https://mainstreamweekly.net/article16755.html"],
+["dated","Jharkhand, 2017: ration exclusion of 37% in shops using biometric authentication against 14% in others. 2019 survey: Aadhaar-related denial at 36 to 56% of ration households in some states.","https://www.shankariasparliament.com/blogs/pdf/denial-of-rations"],
+["rep","Pension life certificates by face authentication fail with \"liveness\" and old-Aadhaar-photo mismatches; concerns raised for elderly users.","https://www.digitalhealthnews.com/india-s-3rd-digital-life-certificate-campaign-raises-accessibility-concerns-among-senior-citizens"]],
+cons:"Exclusion of the poorest from benefits they are owed; idle public funds; leakage through ghost registrations.",
+benef:"Informal workers and their families; welfare boards; state labour departments; NGOs doing facilitation.",
+verdict:"Genuine gap. Haqdarshak and CSCs address part of it; continuity and failure recovery remain largely unserved.",strength:"Strong",fit:"Medium",lang:"High: low-literacy, regional-language users",s:[5,4,3,5,5]},
+
+{id:4,title:"Consumer complaints that can't get past the chatbot",sectors:["Customer support","Indian consumer markets"],india:true,
+problem:"Consumers with refund, delivery or service failures can't reach anyone who can decide. The formal escalation ladder (company grievance officer, National Consumer Helpline, then consumer commission via e-Daakhil) is unknown to most people.",
+who:"Online shoppers, travellers, bank and telecom customers.",
+freq:"Very high. The National Consumer Helpline receives over 1 lakh complaints a month.",
+alts:"Company chat, email and IVR; National Consumer Helpline (1915, WhatsApp); e-Daakhil for consumer commission cases; complaints on social media; paid complaint services (Background).",
+gap:"Escalation is effortful and fragmented. There is no consumer-side case file that collects evidence, applies the right deadlines and routes the complaint up the ladder. Company-side AI support is raising frustration rather than resolving it.",
+ev:[["rep","NCH receives over 1 lakh complaints a month, with growing registration through WhatsApp.","https://www.freepressjournal.in/business/national-consumer-helpline-receives-one-lakh-complaints-per-month-hike-in-grievance-registration-through-whatsapp"],
+["rep","April to December 2025: 67,265 refund complaints handled, 39,965 from e-commerce; ₹45 crore refunded across 31 sectors.","https://www.storyboard18.com/how-it-works/consumer-affairs-dept-facilitates-rs-45-cr-refunds-in-8-months-as-e-commerce-tops-complaints-86672.htm"],
+["off","Rajya Sabha reply (March 2025): e-commerce is the top sector every year, at about 3.65 to 4.46 lakh complaints a year; banking ranks second or fourth.","https://rsdebate.nic.in/bitstream/123456789/759128/1/PQ_267_18032025_U1951_p192_p193.pdf"],
+["sur","Verizon CX study (5,000 consumers): inability to reach a human is the top frustration with automated service, cited by 47%.","https://www.channelinsider.com/ai/verizon-cx-study-ai/"],
+["ven","Cyara survey (1,000 US consumers): 79% want a human from the start or after a single bot failure.","https://cyara.com/blog/new-survey-data-the-ai-dealbreakers-making-consumers-ghost/"]],
+cons:"Money not refunded, time lost, consumers giving up on valid claims, erosion of trust in online commerce.",
+benef:"Consumers; NCH (better-formed complaints); honest sellers.",
+verdict:"Genuine gap with a risk: NCH could add the missing features itself.",strength:"Strong",fit:"High",lang:"Medium to high",s:[3,5,3,4,3]},
+
+{id:5,title:"Tax notices that small taxpayers can't read",sectors:["Small and medium businesses","Government and public services","Financial services"],india:true,
+problem:"Micro vendors and salaried individuals receive GST and income-tax notices, mismatches and refund holds written in technical language. Those who can't afford a CA guess, ignore the notice or pay what's demanded.",
+who:"Small traders (including unregistered vendors flagged by UPI volumes); salaried taxpayers with AIS or Form 26AS mismatches.",
+freq:"Seasonal peaks around filing and processing; large waves when a new data-matching rule starts.",
+alts:"Chartered accountants and tax practitioners; ClearTax and TaxBuddy; bookkeeping apps such as Vyapar, Tally and Zoho Books; GST Suvidha providers; the e-filing portal's own notice section.",
+gap:"Products focus on filing, not on reading and responding to a notice. The people hit hardest by automated data matching are the ones without an adviser.",
+ev:[["rep","Karnataka 2025: small vendors received GST notices based on PhonePe and Paytm totals, including a ₹29 lakh demand to a Haveri vegetable trader.","https://thesouthfirst.com/karnataka/gst-bhagya-thanks-to-upi-karnataka-vendors-reject-tax-notices-that-defy-all-logic/"],
+["rep","Vendors demanded relief and some turned back to cash.","https://www.business-standard.com/india-news/karnataka-upi-gst-notices-vendors-demand-relief-turn-to-cash-125072300585_1.html"],
+["rep","India SME Forum estimate: the GST Invoice Management System could add ₹1.5 lakh a year in compliance cost per small firm.","https://taxonation.com/show-detail-news/2379636/msmes-fear-15-lakh-annual-burden-as-india-rolls-out-new-gst-invoice-management-system"],
+["rep","Late 2025: nearly 75 lakh income-tax returns unprocessed, many refunds held over AIS and Form 26AS mismatches.","https://www.outlookmoney.com/tax/itr-refund-delay-2025-refund-delays-continue-as-nearly-75-lakh-returns-remain-unprocessed"],
+["rep","CBDT chairman linked refund delays to red-flagged high-value claims.","https://www.taxscan.in/top-stories/income-tax-refunds-delayed-in-2025-due-to-red-flagged-claims-says-cbdt-chairman-1437576"]],
+cons:"Wrong payments, penalties, refunds stuck for months, small vendors retreating from digital payments to cash.",
+benef:"Micro businesses; salaried taxpayers; CAs who could serve more clients per hour; the tax department (fewer ignored notices).",
+verdict:"Genuine gap, but accuracy carries liability, and a tool that gets a notice wrong causes harm.",strength:"Moderate",fit:"Medium",lang:"High: legal-tax language to plain regional language",s:[4,4,3,4,3]},
+
+{id:6,title:"Litigants who can't follow their own court case",sectors:["Legal services","Government and public services"],india:true,
+problem:"Litigants depend entirely on lawyers to learn what happened at a hearing, what an order means and what comes next. Free legal aid exists for most of the population but reaches a small fraction.",
+who:"District-court litigants, especially in civil and land matters; undertrial families; people eligible for legal aid.",
+freq:"Every hearing date. District courts carry about 90% of 5.41 crore pending cases.",
+alts:"eCourts app and portal (case status, cause lists, orders); NJDG; 1,814 eSewa Kendras; Tele-Law and Nyaya Bandhu; NALSA and state legal services authorities; lawyer marketplaces such as LegalKart, Vakilsearch and LawRato (Background).",
+gap:"Tools show status but don't explain it. Orders are in English legal language. Awareness of legal aid is low, and paralegal volunteers are falling in number.",
+ev:[["rep","Pendency rose from 5.12 crore to 5.41 crore cases between 2023 and December 2025.","https://theprint.in/judiciary/india-is-spending-billions-to-modernise-its-courts-but-a-glaring-fault-line-stands-in-way-of-justice/2860019"],
+["rep","As of 28 July 2025 (Parliament answer): district courts 4.67 crore, High Courts 63.3 lakh, Supreme Court 86,844.","https://www.drishtiias.com/daily-updates/daily-news-analysis/reforming-indias-justice-delivery-system"],
+["rep","Only 38.7% of civil cases in district courts disposed within one year.","https://visionias.in/current-affairs/monthly-magazine/2025-10-04/polity-and-governance/judicial-pendency"],
+["rep","India Justice Report 2025: legal aid spend of ₹6.46 per person a year, against ₹182 on the judiciary.","https://lawchakra.in/legal-updates/india-justice-report-2025-judiciary"],
+["rep","About 80% of people are statutorily eligible for free legal aid; 15.5 lakh used it in FY24; paralegal volunteers down 38% in five years.","https://www.iasgyan.in/daily-current-affairs/legal-aid-in-india-status-challenges-way-forward"],
+["dated","Land disputes estimated at two-thirds of pending cases (World Bank, 2007, as cited by PRS).","https://prsindia.org/policy/analytical-reports/land-records-and-titles-india"]],
+cons:"Missed dates, ex parte orders, dependence on and overcharging by intermediaries, cases that run for years.",
+benef:"Litigants; legal services authorities; lawyers with high caseloads; eSewa Kendra staff.",
+verdict:"Genuine gap. Must stay on the information side of the line; giving legal advice is restricted to advocates.",strength:"Strong",fit:"Medium",lang:"Very high: legal English to regional languages",s:[5,3,4,5,4]},
+
+{id:7,title:"Accessibility for deaf and blind users in Indian languages",sectors:["Accessibility and assistive technology","Multilingual and regional-language services"],india:true,
+problem:"Deaf people who use Indian Sign Language have almost no interpreters to call on. Blind and low-vision users meet government apps that don't work with screen readers, and Indian-language voices that mispronounce what they read.",
+who:"Deaf ISL users (estimates range from 1.8 to 18 million); blind and low-vision users of Indian-language interfaces; courts, hospitals and public offices that must serve them.",
+freq:"Daily, for everyone affected.",
+alts:"Human ISL interpreters, mostly urban; the ISLRTC dictionary; NGO video-relay services (Background); TalkBack and NVDA with Indian voices; Bhashini; commercial speech models such as Sarvam's.",
+gap:"ISL machine translation is immature and lacks data. Indian-language text-to-speech quality and speech-recognition accuracy lag English. Government accessibility guidelines (GIGW) are not measured or enforced for apps.",
+ev:[["off","ISLRTC: India has fewer than 300 certified ISL interpreters.","https://islrtc.nic.in/?p=7439"],
+["rep","Deaf population estimates range from 1.8 to 7 million; the census doesn't count deaf people separately.","https://theworld.org/stories/2017/01/03/deaf-community-millions-hearing-india-only-just-beginning-sign"],
+["rep","GSMA cites an estimated 18 million deaf people in India.","https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/making-sign-language-interpretation-accessible-for-all-through-mobile-assistive-technology/"],
+["rep","February 2026: courts frequently lack ISL interpreters; deaf lawyers often arrange and fund their own.","https://letsdatascience.com/news/indian-courts-fail-ensure-sign-language-access-cd9aff82"],
+["dated","CIS audit (2016) of 18 government Android apps: almost all had accessibility issues; ePathshala books were unreadable images.","https://cis-india.org/accessibility/blog/factor-daily-august-31-2016-nirmita-narasimhan-we-tested-18-government-apps-most-are-not-fully-accessible-to-disabled"],
+["rep","Many apps read local languages \"in robotic voices fraught with mispronunciations\".","https://m.thewire.in/article/education/bridging-the-digital-divide-for-visually-impaired-south-asians-language-technology-and-inclusion"],
+["rep","Research (2026): word error rates for Indian-language speech recognition remain significantly higher than English.","https://arxiv.org/html/2603.00941v1"],
+["ven","Sarvam reports about 19.3% word error on the 10 most common IndicVoices languages, with a wider gap on lower-resource ones.","https://business-standard.com/technology/tech-news/saaras-v3-beats-gemini-gpt-4o-on-indian-speech-benchmarks-says-sarvam-ai-126021200384_1.html"]],
+cons:"Exclusion from courts, healthcare, education and public services; dependence on family members for private matters.",
+benef:"Deaf and blind users; courts and hospitals under legal duty to accommodate; government app owners.",
+verdict:"Genuine and severe gap. Technically hard and needs community partnership.",strength:"Strong",fit:"Medium",lang:"Core: ISL, speech and text-to-speech in Indian languages",s:[5,4,4,5,4]},
+
+{id:8,title:"Digital fraud victims who never recover their money",sectors:["Banking and personal finance","Government and public services"],india:true,
+problem:"After a UPI or online fraud, victims must act within hours across their bank, the 1930 helpline, the cybercrime portal and the police. Most don't know the steps, half never file, and recovery is low.",
+who:"UPI users, especially first-time digital users and seniors.",
+freq:"One in five UPI-using families hit at least once in three years (LocalCircles).",
+alts:"1930 helpline and cybercrime.gov.in; bank fraud reporting; RBI Ombudsman; Sanchar Saathi for reporting suspicious calls (Background). Prevention apps such as caller-ID and bank alerts are crowded.",
+gap:"Prevention is crowded; recovery isn't. No single tracker covers a fraud case across bank, police and ombudsman. RBI's planned compensation framework, reportedly effective 1 January 2027, will create new documentation and deadline requirements.",
+ev:[["sur","LocalCircles 2025: one in five families with a UPI user hit by fraud in three years; 51% of those did not file any official complaint.","https://www.business-standard.com/finance/news/upi-transaction-fraud-india-survey-one-in-five-users-hit-localcircles-125062601141_1.html"],
+["rep","Delhi: about 10% of ₹1,716.6 crore lost to fraud in 2023 to 2025 recovered (single, lightly sourced report).","https://www.whalesbook.com/news/English/bankingfinance/India-Struggles-as-Digital-Fraud-Victims-See-Low-Recovery-Banks-Face-Pressure/69f4386608235f0c2a3e7a93"],
+["rep","RBI draft: compensation up to ₹25,000, acknowledgement within 3 days, 10-day resolution for small claims.","https://www.gotrust.tech/newsletter/rbi-proposes-pilot-compensation-scheme-with-up-to-%E2%82%B925-000-relief-for-digital-fraud-victims"],
+["rep","Rules reported to take effect on 1 January 2027.","https://www.loansjagat.com/news/rbis-new-digital-fraud-compensation-rules-to-take-effect-january-1-2027"],
+["rep","Ombudsman resolution often takes 30 to 90 days.","https://bankingindiaupdate.pages.dev/blog/2026-03-17-rbi-digital-fraud-framework-gaps/"]],
+cons:"Permanent losses, withdrawal from digital payments, under-reporting that hides the true scale from regulators.",
+benef:"Fraud victims; banks facing compensation obligations; police cyber cells.",
+verdict:"Genuine gap on the recovery side. A regulatory change in 2027 makes timing relevant.",strength:"Moderate",fit:"Medium",lang:"Medium to high",s:[4,3,3,4,4]},
+
+{id:9,title:"Seniors locked out of everyday digital banking",sectors:["Banking and personal finance","Accessibility and assistive technology"],india:true,
+problem:"Most older adults find banking apps confusing and fear making mistakes. They depend on children or grandchildren, and banks rarely help.",
+who:"People over 60, and especially over 70; those living apart from family.",
+freq:"Every transaction, bill and KYC update.",
+alts:"Family members (more than half of seniors' digital helpers); bank branches; doorstep banking; senior-friendly phone launchers; HelpAge digital literacy sessions (Background).",
+gap:"Help depends on whether a younger relative is available. Banks' apps are designed for confident users, and the same seniors are prime fraud targets.",
+ev:[["sur","HelpAge India 2025 (5,798 respondents): 66% of seniors find technology confusing, 51% fear making errors, 45% have never used online banking.","https://www.outlookmoney.com/news/digital-divide-among-elderly-66-find-digital-tools-too-confusing"],
+["sur","Consumer Guidance Society of India, Mumbai (819 respondents): 53% of seniors avoid digital banking; 71% got no help from banks.","https://www.freepressjournal.in/mumbai/mumbai-survey-reveals-over-half-of-senior-citizens-avoid-online-banking-due-to-fear-digital-illiteracy"],
+["rep","NSS-based analysis: adults 70 and over have about 52% lower odds of banking online than those aged 50 to 59.","https://www.ideasforindia.in/topics/governance/making-indias-digital-public-infrastructure-work-for-older-citizens"]],
+cons:"Loss of independence, branch queues, vulnerability to fraud, exclusion as branches shrink.",
+benef:"Seniors; their families; banks seeking to cut branch load.",
+verdict:"Genuine gap. Commercially tricky because banks control the apps.",strength:"Moderate",fit:"Medium",lang:"Medium: voice and regional language help",s:[4,4,3,4,3]},
+
+{id:10,title:"Scholarships stuck somewhere between student and treasury",sectors:["Education and educational administration","Government and public services"],india:true,
+problem:"Scholarship money passes from student to college nodal officer, district, state and centre. Delays and rejections surface months later, often without a reason the student can act on.",
+who:"SC, ST and OBC students; college scholarship staff; district welfare offices.",
+freq:"Annual cycle, with delays of six months or more reported in several states.",
+alts:"National Scholarship Portal and state portals; PFMS payment tracking; college scholarship clerks; cyber cafés.",
+gap:"No shared status across the chain. Failures (Aadhaar seeding, biometric verification by officers, state share not released) are found late. Students can't see where an application stopped.",
+ev:[["rep","About 89 lakh fewer beneficiaries across nine SC, ST and OBC scholarship schemes from 2020-21 to 2024-25; experts cite Aadhaar linking, glitches and delays.","https://news.careers360.com/89-lakh-drop-sc-st-obc-scholarship-students-aadhaar-card-link-pre-post-matric-pms-yasasvi-shreshta-nsp-ssp-portal-delays-nep"],
+["rep","Gujarat: about 9 lakh students waiting six months for central scholarships.","https://news.careers360.com/congress-flags-6-month-delay-in-central-scholarships-for-over-9-lakh-gujarat-students-writes-cm/amp"],
+["rep","Supreme Court asked the Centre to explain delays in disbursing sanctioned SC/ST scholarships.","https://www.tribuneindia.com/news/india/sc-asks-centre-to-explain-delay-in-disbursing-scholarship-amount-to-sc-st-students"],
+["rep","Karnataka: thousands of SC students at risk of losing awards over delayed biometric authentication by officers.","https://www.deccanherald.com/amp/story/india%2Fkarnataka%2Fthousands-of-sc-students-may-lose-scholarships-over-staff-delay-3671399"],
+["rep","Parliamentary panel \"disheartened\" by persistent delays.","https://thewire.in/education/parliamentary-panel-says-disheartened-by-govt-delay-in-scholarship-to-sc-students"]],
+cons:"Students drop out or borrow; colleges withhold certificates over unpaid fees; eligible students leave the scheme.",
+benef:"Students; college administrators; state welfare departments.",
+verdict:"Genuine gap. An institution-side tool is more reachable than a government-side one.",strength:"Strong",fit:"Medium",lang:"Medium",s:[4,3,4,4,4]},
+
+{id:11,title:"Government teachers doing clerical work instead of teaching",sectors:["Education and educational administration","Government and public services"],india:true,
+problem:"Government school teachers spend time on data entry, surveys and circulars across several portals and WhatsApp groups, despite the RTE Act exempting them from routine administrative work.",
+who:"Government school teachers and head teachers.",
+freq:"Daily and intermittent. Circulars arrive \"every alternate day\" in one Rajasthan account.",
+alts:"UDISE+, state attendance and mid-day-meal apps, Shala Darpan and similar portals; DIKSHA; WhatsApp groups; school ERPs for private schools.",
+gap:"The burden comes from fragmentation and duplicate entry, and it is created by government demand. A new app could add to the load. Teachers can't buy software; the state does.",
+ev:[["rep","Delhi survey: teachers feel like clerks; tasks include attendance and meal data entry, students' bank accounts and Aadhaar checks.","https://theprint.in/opinion/why-delhis-government-school-teachers-feel-they-are-not-doing-the-job-they-were-hired-for/254061"],
+["rep","The RTE Act explicitly exempts teachers from routine administrative functions.","https://scroll.in/article/1083340/policy-scholar-yamini-aiyars-new-book-shows-what-it-means-to-be-a-delhi-government-school-teacher"],
+["rep","Fieldwork in Udaipur: teachers prioritise non-teaching work; circulars arrive via WhatsApp almost daily.","https://www.ideasforindia.in/topics/human-development/teacher-accountability-non-teaching-work-over-classroom-engagement.html"],
+["rep","Assam teachers withdrew from non-academic tasks and exited WhatsApp groups.","https://theprint.in/india/education/no-time-for-teaching-govt-teachers-in-assam-withdraw-from-non-academic-tasks-exit-whatsapp-groups/2326443"],
+["rep","NAS 2021 reportedly found over 65% of teachers overworked by non-teaching duties; other reports of the same survey give different figures.","https://plaksha.edu.in/ctlc/springer-nature/science-communication/indian-teaching-workforce"]],
+cons:"Less teaching time, teacher burnout, poor data quality from rushed entry.",
+benef:"Teachers, students and education departments that need reliable data.",
+verdict:"Genuine problem, mainly policy-driven. Technology alone may make it worse.",strength:"Moderate",fit:"Low",lang:"Low to medium",s:[4,5,3,3,4]},
+
+{id:12,title:"College accreditation evidence assembled years after the fact",sectors:["Education and educational administration","Research and academia"],india:true,
+problem:"Colleges must document five years of activity across about 120 metrics for NAAC, and more for NIRF rankings. Evidence is hunted down retrospectively from scattered files, and public colleges have no staff for it.",
+who:"IQAC coordinators, principals and faculty in affiliated and constituent colleges, especially government and aided ones.",
+freq:"A major cycle every few years, plus annual quality reports and ranking submissions.",
+alts:"Campus ERPs such as OpenEduCat, Fedena and MasterSoft (Background); IQAC cells; accreditation consultants; spreadsheets and shared drives.",
+gap:"ERPs record transactions, not evidence. Collection happens at deadline time instead of when activities occur. The framework itself is changing in 2026, adding uncertainty. A related, weaker signal: university exam administration failures such as delayed re-evaluation results.",
+ev:[["rep","Public colleges said they lack staff to collect NAAC and NIRF data; private colleges hire special staff for it.","https://theprint.in/india/education/can-same-yardstick-apply-to-medical-engg-colleges-changes-colleges-want-in-govt-assessment-ranking-norms/1638948"],
+["off","NAAC's own presentation: 41 qualitative and 80 quantitative metrics for affiliated colleges, with uploaded documents and data validation.","https://mail.aiu.ac.in/documents/meetings/Zonal%20Meet%2019-20/PPT/EAST/Assessment%20&amp;%20Accreditation%20Process%20of%20NAAC%20in%20Revised%20Accreditation%20Framework_Dr.%20Ruchi%20Tripathi_NAAC%20Blore.pdf"],
+["rep","Academic account of accreditation prep: a small team consolidated document sets from many programmes.","https://www.atlantis-press.com/article/126027800.pdf"],
+["rep","Adjacent: about 5,000 Mumbai University engineering students protested re-evaluation results delayed seven to eight months (January 2025).","https://www.freepressjournal.in/education/mumbai-protests-erupt-as-5000-mu-engineering-students-face-delays-in-re-evaluation-results"]],
+cons:"Faculty time diverted for months, weaker grades for under-resourced colleges, accreditation that measures paperwork capacity rather than quality.",
+benef:"Colleges, especially public ones; faculty; students whose college's grade affects funding and recognition.",
+verdict:"Genuine gap, moderate pain, reachable buyers. Regulatory change is both a risk and an opening.",strength:"Moderate",fit:"High",lang:"Medium: documents and reports",s:[3,3,3,4,3]},
+
+{id:13,title:"Crop insurance claims farmers can't document or track",sectors:["Agriculture","Financial services"],india:true,
+problem:"Farmers must report crop loss within tight windows with the right documents. Claims then depend on crop-cutting experiments and insurer processes they can't see. Payouts arrive late, low or not at all.",
+who:"PMFBY-enrolled farmers, especially small and marginal ones.",
+freq:"Seasonal (kharif and rabi), with spikes after weather events.",
+alts:"PMFBY portal and app; Krishi Rakshak helpline 14447; CSCs; banks; district grievance committees; private agri-insurers such as Kshema (Background).",
+gap:"Loss documentation at the time of the event is hard for farmers. Claim calculation is opaque. Grievance routes exist, but farmers learn about rejections late.",
+ev:[["rep","IIM study (2025): some farmers waited up to 14 months for claims.","https://www.iasgyan.in/daily-current-affairs/pradhan-mantri-fasal-bima-yojana-systemic-failures"],
+["rep","Rajasthan: ₹947.72 crore in claims pending by July 2025; 1.7 lakh applications rejected; 2025-26 allocation cut about 23%.","https://www.downtoearth.org.in/amp/story/agriculture/pradhan-mantri-fasal-bima-yojana-why-are-farmers-in-rajasthan-protesting-about-insurance-claims"],
+["rep","Agriculture Minister held a review over complaints of unusually low claim amounts.","https://ommcomnews.com/india-news/strict-orders-issued-to-speed-up-farmers-crop-insurance-claims-shivraj-singh-chouhan"],
+["rep","Rejections often follow missed reporting deadlines or incomplete documents.","https://www.global-agriculture.com/india-region/pmfby-operational-guidelines-explained-why-crop-insurance-applications-get-rejected-and-how-farmers-can-appeal/"],
+["rep","Insurers attribute delays partly to late crop-cutting experiment results.","https://eng.ruralvoice.in/fasal-bima-why-farmers-face-low-payouts-and-claim-rejections"]],
+cons:"Farm debt, distress sales, loss of trust in the scheme, protests.",
+benef:"Farmers; state agriculture departments; insurers facing penalties for delays.",
+verdict:"Genuine gap. Severe but seasonal, and hard to reach without field partners.",strength:"Moderate",fit:"Low",lang:"High: rural, regional-language users",s:[5,2,4,4,4]},
+
+{id:14,title:"Farmers' market access and advice",sectors:["Agriculture","Logistics and supply chains"],india:true,
+problem:"Farmers sell through local intermediaries they owe money to, often without knowing better prices exist. Public extension advice is spread thin.",
+who:"Small and marginal farmers.",
+freq:"Every harvest and every input purchase.",
+alts:"eNAM and Agmarknet; Kisan Call Centre and Krishi Vigyan Kendras; agritech firms such as DeHaat, Ninjacart, AgroStar, BigHaat and Plantix (Background); WhatsApp groups; input dealers.",
+gap:"The binding constraint is credit tied to commission agents and trader resistance, not missing price information. The space is crowded, and pure information products tend to be bypassed.",
+ev:[["rep","Haryana and Rajasthan study: only 22% of farmers knew eNAM existed; farmers sell to intermediaries who provided input credit.","https://ideas.repec.org/a/ags/injagm/400019.html"],
+["rep","Inter-state trade on eNAM declined in FY25 and remains negligible.","https://compass.rauias.com/current-affairs/inter-state-trade-electronic-national-agriculture-market-e-nam-declined-fy25/"],
+["rep","eNAM 2.0 pilot in Rajasthan hit data-migration failures, forcing some mandis back to manual trading at harvest.","https://www.business-standard.com/india-news/enam-2-migration-glitches-rajasthan-pilot-technical-bottlenecks-2025-125120700301_1.html"],
+["rep","Only 91,288 of 143,863 agriculture department posts filled; worker-to-farmer ratio below 1:5,000 against a norm of 1:750.","https://aesanetwork.org/public-agricultural-extension-under-strain-hidden-costs/"],
+["off","Post-harvest losses of about ₹1.53 lakh crore a year (NABCONS 2022).","https://fortuneiascircle.com/forward/post_harvest-losses"]],
+cons:"Lower farm incomes, distress sales, misuse of inputs.",
+benef:"Farmers; FPOs; buyers seeking direct supply.",
+verdict:"Real problem, but crowded and structural. Weak opening for a new information product.",strength:"Moderate",fit:"Low",lang:"High",s:[4,4,2,4,4]},
+
+{id:15,title:"Land and property titles nobody can verify in one place",sectors:["Housing and property management","Legal services"],india:true,
+problem:"Buyers, heirs and lenders can't get a single reliable view of who owns a piece of land. Records are split across revenue, registration, survey and court systems, and digital records are only presumptive evidence of title.",
+who:"Property buyers, heirs, small landowners, banks' legal teams.",
+freq:"Every transaction, inheritance and loan against property.",
+alts:"State portals (Bhoomi, Bhulekh, Bhu Bharati); sub-registrar encumbrance certificates; lawyers' title searches; Landeed for document retrieval (Background).",
+gap:"No consolidated chain-of-title view. Correction mechanisms are weak; Telangana's Dharani had no statutory one, pushing people to civil courts. Digitisation alone has not reduced disputes.",
+ev:[["rep","PRS: land records are presumptive, not conclusive, evidence of title.","https://prsindia.org/policy/analytical-reports/land-records-and-titles-india"],
+["rep","Dharani lacked a statutory mechanism to correct errors in records, forcing affected people into civil courts.","https://www.thehansindia.com/news/cities/hyderabad/farmers-land-problems-political-masters-continue-to-call-the-shots-1122257"],
+["rep","Vidhi Centre: digitising land records is not enough to reduce disputes.","https://vidhilegalpolicy.in/blog/is-land-digitisation-enough/"],
+["ven","Land cases in civil courts can take 3 to 15 years (legal services site).","https://courtkutchehry.com/blog/revenue-records-land-disputes-india"]],
+cons:"Fraud, family disputes, years of litigation, credit locked in disputed land.",
+benef:"Buyers, heirs, lenders, courts.",
+verdict:"Genuine and large, but data access varies by state and incumbents exist.",strength:"Moderate",fit:"Medium",lang:"High: records in regional scripts",s:[5,2,3,4,4]},
+
+{id:16,title:"Health records that are linked but not used",sectors:["Healthcare administration","Information management"],india:true,
+problem:"India has linked over 100 crore health records to ABHA IDs, yet patients still carry plastic folders of paper prescriptions and reports, and many small hospitals and clinics still run on paper.",
+who:"Patients with chronic conditions; small clinics and nursing homes; doctors.",
+freq:"Every consultation.",
+alts:"ABHA-linked apps such as Eka Care and DRiefcase; hospital information systems; Practo (Background); paper files.",
+gap:"Registration and linking are counted; use at the point of care is not. Moving doctors from handwritten to digital prescriptions is a behavioural change that busy clinics resist.",
+ev:[["rep","ABDM linked records doubled from 50 crore in February 2025 to over 100 crore within about 15 months.","https://www.indianpharmapost.com/digitisation/abdm-crosses-100-crore-abha-linked-health-records-milestone-20326"],
+["rep","Smaller hospitals still run on paper or outdated software; switching to digital prescriptions demands a significant behavioural shift.","https://www.medboundtimes.com/medicine/india-ehr-standards-adoption-challenges-emr-vs-ehr"],
+["ven","Patients still arrive with plastic folders of prescriptions, test results and X-rays.","https://www.loophealth.com/post/why-indias-health-records-are-still-stuck-in-1995"]],
+cons:"Repeated tests, lost history, prescribing errors.",
+benef:"Patients, doctors, insurers processing claims.",
+verdict:"Partial gap. Crowded with apps; the unsolved part is clinician behaviour, not storage. No independent clinician-adoption survey found.",strength:"Moderate",fit:"Low",lang:"Medium: handwritten and mixed-language records",s:[3,4,2,3,3]},
+
+{id:17,title:"Civic complaints closed but not fixed",sectors:["Urban infrastructure","Government and public services"],india:true,
+problem:"Grievance systems are judged on how fast complaints are closed. Citizens report closures without resolution and have no way to contest them.",
+who:"Urban residents filing complaints about roads, water, sanitation and public services.",
+freq:"Constant. CPGRAMS is among the largest grievance systems in the world.",
+alts:"CPGRAMS; state portals; municipal apps; social media; resident welfare associations.",
+gap:"Closure is measured; outcome isn't. DARPG has had to forbid closing complaints as \"not pertaining to this office\". The India-specific data on false closure is thin; the clearest measurement comes from US cities.",
+ev:[["off","DARPG circular (February 2025): grievances may not be closed on the ground that they don't pertain to the office.","https://www.npscra.proteantech.in/download/Circular%20dated%2024.02.2025%20resolution%20of%20grievances%20on%20CPGRAMS_Eng_Version.pdf"],
+["rep","Average disposal time in central ministries fell to 15 days in 2025 from 157 days in 2014.","https://www.newkerala.com/news/a/govts-cpgrams-becomes-one-worlds-largest-digital-public-682.htm"],
+["rep","IMPRI analysis: citizen satisfaction barely exceeds 50%; reports emphasise disposal counts over quality.","https://www.impriindia.com/?p=72701"],
+["rep","Boston investigation: 23% of pothole cases checked were closed before being properly repaired.","https://www.nbcboston.com/news/local/holes-in-the-system/74631/"]],
+cons:"Repeat complaints, cynicism about government, misleading performance data.",
+benef:"Residents; municipal managers who need honest data.",
+verdict:"Plausible gap; India-specific evidence is moderate. Buyer is government.",strength:"Moderate",fit:"Medium",lang:"Medium",s:[3,4,4,3,3]},
+
+{id:18,title:"Job seekers who can't tell a real recruiter from a scam",sectors:["Indian consumer markets","Government and public services"],india:true,
+problem:"Fake job offers reach most job seekers. Losses fall hardest on early-career and low-literacy workers, and overseas traps can end in trafficking.",
+who:"Early-career graduates; blue-collar and migrant workers; people seeking overseas jobs.",
+freq:"Very common; most Indian job seekers report seeing fake offers.",
+alts:"Job platforms such as Apna, WorkIndia and Naukri, with fraud warnings; MEA's eMigrate list of registered recruiting agents (Background); police complaints.",
+gap:"No quick check at the point of contact, usually WhatsApp or Telegram, of whether a recruiter, company or agent is real. eMigrate covers only certain overseas recruitment.",
+ev:[["sur","Indeed survey (1,161 workers): 46% report losing money to recruitment scams; about 50% struggle to identify real recruiters.","https://cxotoday.com/research/indeed-report-job-scams-erode-trust-as-50-of-indian-job-seekers-struggle-to-spot-real-recruiters/"],
+["rep","More than 9 in 10 Indian job seekers report encountering fake offers (2026).","https://www.businesstoday.in/jobs/story/more-than-9-in-10-job-seekers-encounter-fake-job-offers-542006-2026-07-09"],
+["off","Over 6,700 Indians rescued from fake-job scam centres in Southeast Asia (government, December 2025).","https://www.dailypioneer.com/2025/india/over-6700-indians-rescued-from-se-asia-fake-job-scams-govt.html"],
+["rep","A fake Bengaluru agency cheated about 300 unskilled workers from Tamil Nadu.","https://federaldbsite.hocalwire.in/category/states/south/tamil-nadu/how-a-fake-job-agency-in-bengaluru-cheated-300-unskilled-workers-in-tn-182377"]],
+cons:"Money lost, identity documents misused, trafficking into scam compounds abroad.",
+benef:"Job seekers, honest recruiters, platforms, police.",
+verdict:"Genuine gap. Blue-collar-specific data is thin; the survey evidence skews white-collar.",strength:"Moderate",fit:"High",lang:"Medium to high",s:[4,3,3,4,3]},
+
+{id:19,title:"Small manufacturers hit by compliance rules they learn about late",sectors:["Small and medium businesses","Logistics and supply chains"],india:true,
+problem:"New rules such as India's Quality Control Orders and the EU deforestation regulation impose testing, certification and traceability duties that small firms learn about late and pay for disproportionately.",
+who:"Manufacturing MSMEs, traders importing inputs, small exporters and their upstream suppliers.",
+freq:"Episodic, with each new rule.",
+alts:"Consultants; testing labs; the BIS portal; export promotion councils; traceability SaaS such as TraceX.",
+gap:"Compliance information is fragmented and arrives late. Tools aimed at exporters assume digital supplier records that small suppliers don't have.",
+ev:[["sur","SIDBI MSME Outlook Survey (July to September 2025): 31% of manufacturing MSMEs and 37% of traders directly affected by QCOs.","https://yourstory.com/smbstory/msmes-unaware-of-quality-control-norms-manufacturing-zero-defect"],
+["rep","GTRI: testing bills such as ₹16.5 lakh for basic screws; calls to cap testing charges.","https://www.outlookbusiness.com/economy-and-policy/govt-should-cap-charges-of-product-testing-under-quality-control-order-gtri"],
+["rep","Government gave micro enterprises six more months and small enterprises three more months to comply (December 2025).","https://knnindia.co.in/news/newsdetails/msme/government-eases-qco-compliance-for-msmes"],
+["ven","EUDR: many Indian suppliers rely on hand-drawn maps, legacy surveys or Excel; small processors on paper.","https://tracextech.com/eudr-compliance-challenges-for-indian-exporters/"]],
+cons:"Lost orders, higher input costs, exits from export markets.",
+benef:"MSMEs, exporters, industry associations.",
+verdict:"Emerging gap driven by regulation. EUDR evidence comes from a vendor, and deadlines have shifted.",strength:"Moderate",fit:"Medium",lang:"Medium",s:[4,2,3,3,3]},
+
+{id:20,title:"Rental deposits withheld with no neutral record",sectors:["Housing and property management","Legal services"],india:true,
+problem:"Tenants report landlords withholding large parts of security deposits for disputed damage. Neither side has a neutral record of the flat's condition, and suing costs more than the deposit.",
+who:"Urban tenants, especially in Bengaluru where deposits run to several months' rent; small landlords.",
+freq:"Every move-out. No survey data found on how often disputes occur.",
+alts:"Rental agreements via NoBroker or Housing.com; legal notices; consumer commissions; RentOk for landlords (Background).",
+gap:"No move-in and move-out condition record both parties trust, and no deposit protection scheme of the kind some other countries run (Background). The Model Tenancy Act is adopted unevenly across states.",
+ev:[["rep","Bengaluru tenant got back ₹18,000 of a ₹70,000 deposit; viral case.","https://newsable.asianetnews.com/amp/karnataka-news/bengaluru-tenant-alleges-landlord-withheld-52000-rupees-from-security-deposit-articleshow-8t46tdz"],
+["rep","Bengaluru tenant got back ₹68,000 of ₹1.5 lakh after itemised charges.","https://www.businesstoday.in/latest/trends/story/rs-2000-for-lift-use-bengaluru-man-shares-landlord-nightmare-after-rs-82k-slashed-from-rs-15-lakh-deposit-for-bizarre-reasons-480406-2025-06-14"],
+["rep","Deposit retention described as widespread in Bengaluru.","https://thelogicalindian.com/bengalurus-biggest-rental-crisis-the-unseen-scam-of-security-deposit-retention"],
+["ven","Lawyer fees and court time can exceed a one-month deposit.","https://realtyhunting.com/security-deposit-refund-from-landlord"]],
+cons:"Lost savings for tenants, distrust, larger deposits demanded upfront.",
+benef:"Tenants; fair landlords; brokers.",
+verdict:"Hypothesis. Evidence is anecdotal and city-specific; needs primary validation before it counts as a gap.",strength:"Weak",fit:"High",lang:"Low",s:[3,2,4,3,2]}
+];
+
+const SET=[
+{t:"Prior authorisation in US healthcare",f:"About 40 requests and 13 hours of staff time a week per practice; 94% of physicians link it to burnout.",u:"https://www.ama-assn.org/press-center/ama-press-releases/ama-survey-prior-authorization-reform-pledge-falls-short-physicians",w:"Severe and costly, but crowded with funded vendors and dependent on US payer integrations."},
+{t:"Invoice exceptions in accounts payable",f:"42% of companies rely mostly on manual AP; only 4% fully automated; exceptions became the top AP challenge in 2025 (Ardent Partners, as reported).",u:"https://chainstoreage.com/survey-only-4-finance-teams-fully-automate-accounts-payable",w:"Many AP automation vendors already compete. Indian SME-specific evidence not found."},
+{t:"Searching for information at work",f:"About 25% of knowledge workers' time spent searching for answers (Atlassian, 12,000 workers).",u:"https://www.unleash.ai/artificial-intelligence/atlassian-ai-could-help-workers-stop-wasting-2-4-billion-hours-searching-for-information-every-year/",w:"Crowded by large platforms building search into their own products."},
+{t:"Research administration and peer review",f:"Researchers spend about 42 to 44% of research time on admin (FDP surveys); reviewer acceptance at one journal fell from 56% in 2020 to 39% in 2025.",u:"https://www.annfammed.org/content/23/Supplement_1/8192",w:"Real, but incentives and institutions are the bottleneck, not missing tools."},
+{t:"MSME formal credit",f:"Gap estimated at ₹20 to 30 lakh crore; only about 14% of MSMEs access formal loans.",u:"https://www.constructionworld.in/policy-updates-and-economic-news/msme-credit-gap-in-india-widens-as-only-14-per-cent-access-formal-loans/94016",w:"Licensed, capital-heavy and pursued by many funded lenders."},
+{t:"Empty trucks and freight matching",f:"Over 25% of trucks run empty or part-loaded on return trips.",u:"https://deccanherald.com/business/indian-truckers-caught-on-a-pot-holed-road-to-growth-aspirations-1218737.html",w:"Several well-funded freight marketplaces already operate."},
+{t:"Cold storage for small farmers",f:"Post-harvest losses about ₹1.53 lakh crore a year; low-cost cool chambers saw negligible adoption.",u:"https://writetoupbeat.substack.com/p/why-didnt-indian-farmers-warm-up",w:"Primarily a hardware, capital and logistics problem."},
+{t:"Housing society management apps",f:"Reviews of the leading apps are mixed and conflicting; complaints centre on support and accounting.",u:"https://www.softwaresuggest.com/nobrokerhood",w:"Crowded; evidence of an unmet need is weak."},
+{t:"School-parent WhatsApp overload",f:"Most evidence comes from vendors selling school communication software.",u:"https://edutinker.com/?p=42588",w:"Crowded, and the independent evidence is thin. Folded into the teacher workload gap where it overlaps."},
+{t:"Hospital price markups",f:"NPPA found margins up to 1,737% on drugs and consumables at four Delhi-NCR hospitals.",u:"https://thewire.in/health/private-hospitals-including-fortis-making-profits-up-to-1737-drug-price-regulators-new-study",w:"Evidence is from 2018 and a small sample. Billing comprehension is covered under the health insurance claims gap."}
+];
+
+const SHORT=[
+{id:1,q:"How much of the delay and deduction pain is predictable from the policy and bill before discharge? Collect 20 to 30 real rejection or deduction letters and interview hospital TPA desk staff."},
+{id:2,q:"Why don't suppliers use the ODR route they're entitled to? Interview 10 suppliers to PSUs and large firms, and find out what share of ODR cases succeed."},
+{id:3,q:"Where exactly do workers drop out: registration, renewal or claim? Shadow a CSC operator and a union facilitator, and study how Haqdarshak's model works and where it stops."},
+{id:6,q:"What do litigants actually ask their lawyers between hearings? Spend time at a district court eSewa Kendra and compare the eCourts app's output with those questions."},
+{id:7,q:"Which daily tasks fail most often for deaf and blind users in Indian languages? Partner with a disability organisation and test 10 government apps with TalkBack in a regional language."},
+{id:10,q:"At which hand-off do scholarship applications stall in your own state? Interview college scholarship nodal officers and district welfare staff."},
+{id:12,q:"How many hours does accreditation consume, and what changes under the 2026 framework? Interview IQAC coordinators at five colleges, including your own."},
+{id:5,q:"What share of notices are routine mismatches with a standard response? Gather 20 anonymised notices through CAs and ask what they charge per notice."},
+{id:4,q:"Where do consumers abandon complaints, and would a better-formed complaint change the outcome? Test the escalation path at five platforms and read NCH sector data."}
+];
+
+const sev={Strong:3,Moderate:2,Weak:1}, fitv={High:3,Medium:2,Low:1};
+const tot=g=>g.s.reduce((a,b)=>a+b,0);
+const byTotal=[...G].sort((a,b)=>tot(b)-tot(a)||sev[b.strength]-sev[a.strength]||a.id-b.id);
+const rankOf={}; byTotal.forEach((g,i)=>rankOf[g.id]=i+1);
+const esc=s=>String(s).replace(/&(?!amp;)/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const pips=n=>'<span class="pips" aria-label="'+n+' of 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>';
+
+/* table */
+let sortKey="total", sortDir=-1;
+function renderTable(){
+  const rows=[...G].sort((a,b)=>{
+    let va,vb;
+    if(sortKey==="total"){va=tot(a);vb=tot(b)}
+    else if(sortKey==="rank"){va=rankOf[a.id];vb=rankOf[b.id]}
+    else if(sortKey==="title"){return sortDir*a.title.localeCompare(b.title)}
+    else if(sortKey==="strength"){va=sev[a.strength];vb=sev[b.strength]}
+    else if(sortKey==="fit"){va=fitv[a.fit];vb=fitv[b.fit]}
+    else {const k=+sortKey.slice(1);va=a.s[k];vb=b.s[k]}
+    return sortDir*(va-vb)||rankOf[a.id]-rankOf[b.id];
+  });
+  document.querySelector("#rankTable tbody").innerHTML=rows.map(g=>'<tr><td class="n">'+rankOf[g.id]+'</td><td><a href="#g'+g.id+'">'+esc(g.title)+'</a></td>'+g.s.map(v=>'<td class="n">'+v+'</td>').join('')+'<td class="n total">'+tot(g)+'</td><td><span class="str '+g.strength+'">'+g.strength+'</span></td><td>'+g.fit+'</td></tr>').join('');
+}
+document.querySelectorAll("#rankTable th button").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.sort;
+  if(sortKey===k){sortDir=-sortDir}else{sortKey=k;sortDir=(k==="rank"||k==="title")?1:-1}
+  renderTable();
+}));
+
+/* gap cards */
+const dimNames=["Severity","Frequency","Open field","Demand","Impact"];
+function card(g){
+  const ev=g.ev.map(e=>'<li><span class="tag '+T[e[0]][0]+'">'+T[e[0]][1]+'</span><span>'+esc(e[1])+' <a href="'+e[2]+'" target="_blank" rel="noopener">Source</a></span></li>').join('');
+  return '<article class="gap" id="g'+g.id+'" data-sectors="'+esc(g.sectors.join("|"))+'" data-strength="'+g.strength+'" data-fit="'+g.fit+'" data-india="'+g.india+'">'+
+  '<div class="gap-head"><div class="rank" aria-label="Rank">'+rankOf[g.id]+'</div><div class="titles"><h3>'+esc(g.title)+'</h3><div class="chips">'+g.sectors.map(s=>'<span class="sector">'+esc(s)+'</span>').join('')+(g.india?'<span class="india">India</span>':'')+'<span class="str '+g.strength+'">'+g.strength+' evidence</span></div></div>'+
+  '<div class="scorebox"><span class="big">'+tot(g)+'</span><span class="of">of 25</span></div></div>'+
+  '<p class="problem">'+esc(g.problem)+'</p>'+
+  '<div class="dims">'+g.s.map((v,i)=>'<span>'+dimNames[i]+' '+pips(v)+'</span>').join('')+'</div>'+
+  '<div class="fields">'+
+   '<div class="field"><span class="k">Who experiences it</span><span class="v">'+esc(g.who)+'</span></div>'+
+   '<div class="field"><span class="k">How often</span><span class="v">'+esc(g.freq)+'</span></div>'+
+   '<div class="field wide"><span class="k">How people cope today and existing products</span><span class="v">'+esc(g.alts)+'</span></div>'+
+   '<div class="field wide"><span class="k">Why current solutions fall short</span><span class="v">'+esc(g.gap)+'</span></div>'+
+   '<div class="field"><span class="k">If left unsolved</span><span class="v">'+esc(g.cons)+'</span></div>'+
+   '<div class="field"><span class="k">Who would benefit</span><span class="v">'+esc(g.benef)+'</span></div>'+
+  '</div>'+
+  '<div class="field wide evidence-block"><span class="k">Evidence</span><ul class="evidence">'+ev+'</ul></div>'+
+  '<div class="verdict"><span><b>Verdict:</b> '+esc(g.verdict)+'</span><span><b>Small-team fit:</b> '+g.fit+'</span><span class="long"><b>Role of language tech:</b> '+esc(g.lang)+'</span></div>'+
+  '</article>';
+}
+document.getElementById("gapList").innerHTML=byTotal.map(card).join('');
+
+/* filters */
+const sectors=[...new Set(G.flatMap(g=>g.sectors))].sort();
+const fS=document.getElementById("fSector");
+sectors.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;fS.appendChild(o)});
+const fStr=document.getElementById("fStrength"),fFit=document.getElementById("fFit"),fIn=document.getElementById("fIndia"),cnt=document.getElementById("count");
+function applyFilters(){
+  let n=0;
+  document.querySelectorAll(".gap").forEach(el=>{
+    const ok=(!fS.value||el.dataset.sectors.split("|").includes(fS.value))&&(!fStr.value||el.dataset.strength===fStr.value)&&(!fFit.value||el.dataset.fit===fFit.value)&&(!fIn.checked||el.dataset.india==="true");
+    el.hidden=!ok; if(ok)n++;
+  });
+  cnt.textContent=n+" of "+G.length+" shown";
+}
+[fS,fStr,fFit,fIn].forEach(x=>x.addEventListener("change",applyFilters));
+const cb=document.getElementById("compactBtn");
+cb.addEventListener("click",()=>{const on=document.getElementById("gapList").classList.toggle("compact");cb.setAttribute("aria-pressed",on);cb.textContent=on?"Full view":"Compact view";});
+applyFilters();
+renderTable();
+/* static cross-references use internal ids; show them as rank numbers to match the cards */
+document.querySelectorAll('section:not(#gaps) a[href^="#g"]').forEach(a=>{
+  const id=+a.getAttribute("href").slice(2), r=rankOf[id]; if(!r) return;
+  const t=a.textContent.trim();
+  if(/^Gap \d+$/.test(t)) a.textContent="Gap "+r;
+  else if(/^\d+$/.test(t)) a.textContent=String(r);
+});
+
+/* set aside */
+document.getElementById("crowdList").innerHTML=SET.map(s=>'<div class="item"><h3>'+esc(s.t)+'</h3><p>'+esc(s.f)+' <a href="'+s.u+'" target="_blank" rel="noopener">Source</a></p><p class="why"><b>Why set aside:</b> '+esc(s.w)+'</p></div>').join('');
+
+/* shortlist */
+document.getElementById("shortList").innerHTML=[...SHORT].sort((a,b)=>rankOf[a.id]-rankOf[b.id]).map(s=>{const g=G.find(x=>x.id===s.id);return '<div class="row"><span class="lbl">#'+rankOf[g.id]+'</span><div><h3><a href="#g'+g.id+'">'+esc(g.title)+'</a></h3><p><b>First question to answer:</b> '+esc(s.q)+'</p></div></div>'}).join('');
+</script>
