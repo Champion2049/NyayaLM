@@ -53,10 +53,11 @@ Each task's model was chosen by its dev score, never its test score (`src/tasks/
 
 ```powershell
 pip install -r requirements.txt
+python src/install_weights.py
 python demo/app.py
 ```
 
-The demo opens at http://127.0.0.1:7860 and uses the GPU when one is free. It needs the exported base model in `runs/export/` and the fine-tuned task models in `runs/ft/` (see [Model weights](#model-weights)).
+Install PyTorch first, to match your GPU. `install_weights.py` fetches the trained models from the [v1.0 release](https://github.com/Champion2049/NyayaLM/releases/tag/v1.0) (see [Model weights](#model-weights)). The demo opens at http://127.0.0.1:7860 and uses the GPU when one is free.
 
 | Analyse: legal entities (Supreme Court appeal) | Analyse: likely IPC sections (High Court bail order) |
 |---|---|
@@ -106,6 +107,7 @@ The full execution plan, every gate result and the design decisions are in [PLAN
 src/            data pipeline (download_*, extract, clean, dedup, decontam, split), tokenizer
                 (train_tokenizer, tokenize_shards), model.py, data_loader.py, train.py, analysis scripts
 src/tasks/      IL-TUR loaders and metrics (common.py), baselines.py, finetune.py, compare_runs.py
+                (src/install_weights.py fetches the released weights)
 config/         pretrain.yaml, dryrun.yaml (42M rehearsal), ctx2048.yaml (context extension)
 demo/           app.py (Gradio UI), analyse.py (task-model inference), examples.json
 tests/          CPU unit tests (pytest) and GPU checks (overfit test, memory probe, NER round-trip)
@@ -118,9 +120,23 @@ Reproduce, in order: the `src/download_*.py` scripts, then `extract`/`clean`, `d
 
 ## Model weights
 
-The trained weights (about 440 MB per model) are not in this repository because GitHub limits files to 100 MB. The demo expects:
-- `runs/export/nyayalm-110m-2k.pt`, the base model after context extension, made with `python src/export_model.py`
-- `runs/ft/{rr,lner,lsi,summ}/model.pt`, the fine-tuned task models made by `src/tasks/finetune.py`
+The trained weights are attached to the [**v1.0 release**](https://github.com/Champion2049/NyayaLM/releases/tag/v1.0) (git itself limits files to 100 MB). Install them with the [GitHub CLI](https://cli.github.com/) signed in:
+
+```powershell
+python src/install_weights.py
+```
+
+Or download the files from the release page yourself and run `python src/install_weights.py <download folder>`. Either way the script checks the SHA-256 checksums and puts each file where the demo looks for it:
+
+| Release file | Size | Goes to | Used for |
+|---|---|---|---|
+| `nyayalm-110m-2k.pt` | 438 MB | `runs/export/` | base model after context extension (Draft, Ask, Look inside) |
+| `nyayalm-rr.pt` | 438 MB | `runs/ft/rr/model.pt` | rhetorical roles |
+| `nyayalm-lner.pt` | 438 MB | `runs/ft/lner/model.pt` | legal entities |
+| `nyayalm-lsi.pt` | 438 MB | `runs/ft/lsi/model.pt` | IPC sections |
+| `nyayalm-summ.pt` | 438 MB | `runs/ft/summ/model.pt` | headnotes |
+
+To rebuild them instead, run the pipeline above: `src/export_model.py` makes the base model and `src/tasks/finetune.py` the task models.
 
 ## Limitations
 
