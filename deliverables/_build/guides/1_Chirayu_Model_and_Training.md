@@ -1,0 +1,90 @@
+# Study Guide: Chirayu Nilesh Chaudhari (Model and Training)
+
+Your part: the model architecture, the training loop, pretraining, context extension, and Gates 3 to 5. Your slides: **1, 7, 8, 9, 12 and 13**.
+
+## Part A. Your slides, explained
+
+### Slide 1: Title
+**On the slide:** the project name, a one-paragraph description and the team and guide.
+
+**What to say (about 30 s):** "Good morning. We are Team 2. Our project is NyayaLM, a language model for Indian court judgments that we built entirely from scratch: our own data pipeline, our own tokenizer, our own model and training code, trained on a single 12 GB GPU, with no pretrained weights and no AI APIs. I'm Chirayu, with Manasvini and Janya, under the guidance of Dr. Priyanka Vivek. Janya will start with why we chose this problem."
+
+### Slide 7: Novelty and contributions
+**On the slide:** five contributions.
+
+**What to say:** Go through them in order, one sentence each.
+- **Fully from scratch.** Every component is our code; no borrowed weights. Most legal models start from BERT.
+- **Legal-aware tokenizer.** Section numbers like 302 are one token; legal text is 6% shorter (Manasvini will explain).
+- **One consumer GPU.** 110M parameters, 2.4B tokens in about 13 hours, then 2,048-token context in 81 minutes.
+- **Strict, honest evaluation.** Baselines first, decontamination, choosing models only on the development set. This is how we found a label leak in one benchmark task.
+- **Self-measuring demo.** Each output shows its own test score.
+
+**If asked "what is actually new?":** No one had trained an Indian legal language model from scratch and measured it against the benchmark; and our evaluation found a leak in the LSI task.
+
+### Slide 8: System architecture
+**On the slide:** the six-stage pipeline diagram.
+
+**What to say:** Walk left to right. "Raw judgments go through the data pipeline, then the tokenizer, then pretraining at 1,024 tokens, then context extension to 2,048. That one model is then fine-tuned four times, once per task, and the four task models power the demo. Each stage ends with a gate, a test that must pass before the next stage starts. For example, the model had to memorise a single batch perfectly before we spent 13 hours of GPU time on it."
+
+### Slide 9: Model architecture
+**On the slide:** the decoder diagram; shape and design choices.
+
+**What to say:** "It's a decoder-only Transformer, the same family as GPT, with the block design from LLaMA. Tokens become 768-dimensional vectors and pass through 12 identical blocks. Each block has two parts: causal self-attention with 12 heads, where each token looks at the tokens before it, and a SwiGLU feed-forward layer. Before each part we normalise with RMSNorm, and each part's output is added back to its input (a residual connection). Positions are encoded with rotary embeddings. At the end, the output layer shares its weights with the input embedding. 109.5 million parameters, about the size of GPT-2 small."
+
+### Slide 12: Methodology: pretraining
+**On the slide:** settings table; safety checks; the run; context extension.
+
+**What to say:** "We trained on 2.4 billion tokens: 52% web text and 48% legal, so the model sees each legal document about 2.7 times. Each optimisation step uses half a million tokens: 8 sequences of 1,024 tokens, accumulated 64 times. AdamW, learning rate warming up to 6e-4 and decaying on a cosine curve to 6e-5, bfloat16. Before the real run we did three safety checks: an overfit test, a 42-million-parameter dry run, and killing and resuming the dry run to prove resume is exact. The real run took 13 hours at 46,800 tokens per second. Then context extension: 381 more steps on 2,048-token windows of legal text only."
+
+### Slide 13: Results: pretraining
+**On the slide:** the loss curve, the context-extension bar chart, three key numbers.
+
+**What to say:** "Validation loss fell at every evaluation, with no spikes. Final loss on held-out judgments is 2.32 nats per token, a perplexity of 10.2, while web text is 3.37: legal text is more predictable. On 30 legal fill-in-the-blank questions, like 'Theft is punishable under Section ___', the model picks the right answer 27 times; chance is 25%. On the right: before extension, the model fell apart past position 1,024 (loss 3.63). After extension, the second half of a window is actually easier than the first (2.19 against 2.29), which proves it uses the longer context. Now Manasvini will show how we fine-tuned it."
+
+## Part B. Deep dive: what you must understand
+
+### B1. Architecture details
+- **Embedding:** 32,000 tokens × 768 numbers each, about 24.6M parameters. Shared with the output layer ("tied embeddings"), which saves 24.6M parameters and tends to help small models.
+- **Attention:** queries, keys and values come from one linear layer (768 → 3 × 768). 12 heads of 64 dimensions. A causal mask stops each token from seeing the future. We use PyTorch's fused scaled_dot_product_attention (fast and memory-efficient).
+- **RoPE:** rotates each pair of dimensions of the query and key by an angle proportional to the position (base 10,000). The dot product of two rotated vectors then depends only on their distance. It has no learned parameters, which is why context extension needs no new weights.
+- **SwiGLU:** three matrices, gate and up (768 → 2,048) and down (2,048 → 768): output = down(SiLU(gate(x)) × up(x)). The gate lets the network switch features on and off.
+- **RMSNorm:** divides each vector by its root-mean-square and multiplies by a learned scale. Simpler than LayerNorm (no mean subtraction, no bias).
+- **Pre-norm:** normalise before attention and before the feed-forward layer (not after). This makes deep networks train more stably.
+- **No biases** in any linear layer (as in LLaMA).
+- **Parameter count:** each block has about 2.36M (attention, 4 × 768²) + 4.72M (SwiGLU, 3 × 768 × 2,048) ≈ 7.1M; × 12 = 84.9M; + 24.6M embedding = 109.5M.
+
+### B2. Training loop details
+- **Gradient accumulation:** the GPU can hold 8 sequences of 1,024 tokens at once. We run 64 such micro-batches, adding up the gradients, then take one optimiser step: effectively a batch of 524,288 tokens.
+- **Learning-rate schedule:** linear warm-up for 200 steps (avoids early instability), then cosine decay from 6e-4 to 6e-5 over the remaining steps.
+- **AdamW:** Adam with decoupled weight decay (0.1), β = (0.9, 0.95). Gradient norm clipped at 1.0.
+- **bfloat16:** 16-bit floating point with the same range as 32-bit, which halves memory and speeds up the GPU without the overflow problems of float16.
+- **Deterministic data:** for every step, a random generator seeded with (seed, step) picks which source and which window. So after a crash, resuming at step N gives exactly the same batches as if nothing had happened. A unit test checks this.
+- **Checkpoints:** every 250 steps: model + optimiser + step + random states. Written to a temporary file and renamed, so a crash mid-write can't corrupt it. A STOP file makes the trainer save and exit, which let us pause when the PC was needed.
+- **Monitoring:** every 10 steps we log loss, learning rate, gradient norm, tokens/s and memory; every 250 steps we evaluate on 2M tokens of each validation set and print samples.
+
+### B3. Gates you own
+- **Gate 3 (model works):** 10 CPU unit tests (shapes, causal mask, loss, generation), plus the overfit test: one batch of 8 × 256 tokens, 300 steps, loss 10.46 → 0.0007 in 22 seconds.
+- **Dry run:** 42.1M model (8 layers, width 512), 572 steps (300M tokens), 52 minutes, 97k tokens/s; killed and resumed exactly.
+- **Gate 4 (pretraining):** legal loss well below web loss (2.32 vs 3.37), no unrecovered spikes (max gradient norm 0.84 after warm-up), fluent samples. Passed.
+- **Gate 5 (context):** on 300 held-out 2,048-token windows, the loss on positions 1,024–2,047 must be no higher than on 0–1,023. Result 2.19 vs 2.29. Passed.
+
+### B4. Numbers to remember
+Median throughput 46,815 tokens/s; 8.8 GB memory; training loss 9.77 → 2.74; bits per byte 0.76 (legal) and 1.09 (web); legal loss still falling by about 0.015 over the last three evaluations (more data would help). Context extension: micro-batch 4 × 2,048, 7.9 GB, 42.3k tokens/s, constant learning rate 6e-5, legal only (63.5% SC, 36.5% HC).
+
+## Part C. Questions you may get
+
+**Why decoder and not BERT?** It can generate (needed for headnotes) and learns from every token; BERT-style masking learns from only 15% of tokens.
+
+**Why these hyperparameters?** They follow GPT-2-small and LLaMA practice at this scale; the learning rate and batch size were tested in the dry run first.
+
+**Why not train longer?** One-night budget on a shared PC. The loss was still falling slowly, so longer training would help; that's in future scope.
+
+**What is perplexity 10.2 in plain words?** On average, the model is about as uncertain as choosing among 10 equally likely next tokens.
+
+**Why did the web loss go up during context extension?** We trained only on legal text in that stage, so the model shifted slightly towards legal text (3.37 → 3.42). That is expected and doesn't matter for our legal tasks.
+
+**How did you make sure training was correct?** Unit tests, the overfit test, the dry run, the resume test, and steadily falling validation loss with no spikes.
+
+**What GPU tricks did you use?** bfloat16 autocast, fused AdamW, fused attention, gradient accumulation and a background thread that prepares the next batch while the GPU works.
+
+**Did the model memorise judgments?** We deduplicated the data and saw no sign of it: samples are new text that follows judgment style (and sometimes invents facts, such as a non-existent "Section 11A of the Arbitration Act").

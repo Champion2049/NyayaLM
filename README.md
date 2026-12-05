@@ -85,7 +85,7 @@ Tabs:
 | Phase | What we did | Gate (must pass to continue) |
 |---|---|---|
 | 1. Data | Downloaded 35k Supreme Court and about 100k High Court judgments (PDF → text, OCR-noise filtering, cleaning) and 1.2B tokens of FineWeb-Edu; quality filter, exact and MinHash near-duplicate removal, decontamination against every IL-TUR test document, held-out validation splits | samples read cleanly; no test overlap |
-| 2. Tokenizer | 32k byte-level BPE trained on our corpus; common legal terms ("Section", "appellant", "Hon'ble") are single tokens | round-trip exact; fertility under 1.4 on legal text |
+| 2. Tokenizer | 32k byte-level BPE trained on our corpus; common legal terms ("Section", "appellant", "respondent", "IPC") and section numbers such as " 302" are single tokens | round-trip exact; fertility under 1.4 on legal text |
 | 3. Model | Transformer written in PyTorch with unit tests | the full model memorises one batch (loss 10.46 → 0.0007) |
 | 4. Pretraining | 4,578 steps × 524k tokens, cosine LR 6e-4 → 6e-5, bf16, exact resume from checkpoints | legal loss well below web loss, no unrecovered spikes, fluent samples |
 | 5. Context extension | 381 steps at 2,048 tokens on legal text only | later positions no worse than earlier ones |

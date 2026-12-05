@@ -1,0 +1,171 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{siunitx}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\graphicspath{{figures/}}
+\begin{document}
+
+\title{NyayaLM: A Language Model for Indian Court\\Judgments Trained from Scratch\\on a Single Consumer GPU}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Chirayu Nilesh Chaudhari}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.ai.u4aid24017@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Manasvini Kandikonda}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.ai.u4aid24042@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Janya Billa}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.ai.u4aid24029@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Dr. Priyanka Vivek}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+v\_priyanka@blr.amrita.edu}
+}
+
+\maketitle
+
+%% batch 1
+\begin{abstract}
+Language models for Indian law are adapted from encoders that were pretrained elsewhere on far more data, so the value of Indian legal text on its own, and the compute it needs, are not known. We build NyayaLM, a 109.5M-parameter decoder for Indian court judgments, entirely from scratch: the data pipeline, a 32k byte-level BPE tokeniser, the model, the training loop and the evaluation are our own, and no pretrained weights or external AI services are used. The corpus combines \num{35026} Supreme Court and \num{101739} High Court judgments with FineWeb-Edu text, after OCR-noise filtering, exact and MinHash deduplication and decontamination against all evaluation documents. Grouping digits in the tokeniser makes section numbers single tokens and legal text 6\% shorter. Pretraining on 2.4B tokens takes about 13 hours on one 12\,GB RTX~5070, and extending the context from 1,024 to 2,048 tokens takes 81 minutes. The model reaches 2.32 nats per token on held-out judgments and uses the longer context. On four IL-TUR tasks, it scores 45.3 strict macro-F1 on legal named entities (baseline 26.5, best published 48.6) and 43.2 macro-F1 on rhetorical roles (baseline 40.1). It trails a keyword baseline on statute identification, where we find that 7\% of gold section numbers appear verbatim in the input, and extractive TextRank on headnote ROUGE. All model choices use development data only.
+\end{abstract}
+
+\begin{IEEEkeywords}
+small language models, legal NLP, Indian judgments, pretraining from scratch, tokenisation, named entity recognition, summarisation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Indian court judgments are long, dense and numerous. A Supreme Court judgment in our corpus runs to about 5,900 words on average, with facts, arguments, cited precedents, reasoning and the final order written as one block of numbered paragraphs. Meaning is carried by section numbers, party roles and citations. Large openly licensed collections of judgments now exist~\cite{40}, but reading them still requires legal training.
+
+Language models offer help with this, but the Indian legal models published so far, such as InLegalBERT~\cite{21}, re-train encoders that were first pretrained on other corpora with compute that a small team does not have. Two questions are therefore open. How much can a model learn from Indian legal text alone? And what can be done with one consumer GPU? Answering them also requires care with evaluation, because judgments are public and test documents are likely to be found in any crawl of them.
+
+We answer both questions with NyayaLM, a LLaMA-style decoder~\cite{4} trained from scratch. Our contributions are: (i) an end-to-end pipeline, from PDF download to fine-tuned task models, with no pretrained weights; (ii) a tokeniser that groups digits so that section numbers are single tokens; (iii) evidence that a 109.5M model pretrained for about 13 hours on one GPU reaches 45.3 strict macro-F1 on Indian legal NER, 3.3 points below a model built on InLegalBERT; and (iv) a strict evaluation, with baselines built first, decontamination and development-only model selection, which uncovers a label leak in the statute identification task.
+
+\section{Related Work}
+\textit{Language models.} The Transformer~\cite{1} and decoder-only language modelling~\cite{2},~\cite{3} underlie current models. LLaMA~\cite{4} combines RMSNorm~\cite{5}, SwiGLU~\cite{6} and rotary position embeddings~\cite{7}; we use the same block. Compute-optimal training uses about 20 tokens per parameter~\cite{10}, and small models trained on clean data can perform well~\cite{11},~\cite{12}. FineWeb-Edu is a web corpus filtered for educational value~\cite{14}.
+
+\textit{Tokenisation.} Byte-level BPE~\cite{15},~\cite{2} never produces unknown tokens. Fertility, the number of tokens per word, measures how well a tokeniser fits a domain~\cite{16}, and the way digits are split affects how models treat numbers~\cite{17}.
+
+\textit{Legal models.} Domain-adaptive pretraining improves domain tasks~\cite{18}. LEGAL-BERT~\cite{19} pretrains on EU, UK and US law, and InLegalBERT re-trains legal BERT models on 5.4M Indian legal documents~\cite{21}. These are encoders that start from pretrained weights.
+
+\textit{Indian legal tasks.} Datasets exist for rhetorical roles~\cite{24},~\cite{25}, legal NER~\cite{26}, statute identification~\cite{27} and summarisation~\cite{28}, and IL-TUR collects them into one benchmark~\cite{23}. Its best published scores are 69.01 macro-F1 for rhetorical roles, 48.58 strict macro-F1 for NER (InLegalBERT with a CRF), 28.08 macro-F1 for statutes (LeSICiN~\cite{27}) and 0.33 ROUGE-L for summaries (Legal-LED~\cite{29}).
+
+\textit{Data hygiene.} Deduplication improves language models~\cite{30}; MinHash finds near-duplicates at scale~\cite{31}. Benchmark data can contaminate pretraining corpora~\cite{32}.
+
+\section{Method}
+Fig.~\ref{fig:pipeline} shows the pipeline. Each stage ends with a gate that must pass before the next starts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_pipeline.png}
+\caption{The NyayaLM pipeline, from raw judgments to the demo.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Data}
+Supreme Court judgments since 1950 and a sample of High Court judgments across 25 courts were downloaded as PDFs from the AWS Open Data Registry (CC-BY-4.0)~\cite{40}; FineWeb-Edu~\cite{14} supplies general English. PDFs are converted with PyMuPDF; scanned pages, running headers and page numbers are removed and paragraphs are rebuilt. Documents under 300 words, and legal documents in which over 2.5\% of words contain OCR debris, are dropped. Exact duplicates are found by SHA-1 and near-duplicates by MinHash (128 permutations, 5-word shingles, LSH threshold 0.8)~\cite{31}. For decontamination, every legal document is compared with the \num{23675} validation and test documents of IL-TUR and IN-Abs, and dropped if over 5\% of its 13-word shingles occur there. Table~\ref{tab:corpus} gives the result; 1,000 documents per legal source and 2,000 web documents are held out before tokenisation.
+
+\begin{table}[t]
+\caption{Pretraining corpus after cleaning}
+\label{tab:corpus}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Source & Docs & Removed & Tokens \\
+\midrule
+Supreme Court & \num{35026} & \num{7476} & 273M \\
+High Courts & \num{101739} & \num{13868} & 157M \\
+FineWeb-Edu & \num{1185550} & \num{5086} & 1,254M \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize Removed: OCR noise, duplicates and contamination.}
+\end{table}
+
+\subsection{Tokeniser}
+A byte-level BPE tokeniser with \num{32000} tokens is trained on a 2\,GB sample (half legal) with NFKC normalisation. We compare two pre-splitting rules: every digit separate, or numbers in chunks of up to three digits that keep their leading space. On held-out text the grouped rule gives 1.375 tokens per word on legal text against 1.466 (web: 1.406 against 1.460), so ``Section 302 of the IPC'' takes five tokens instead of eight. Ten special tokens mark documents, separators and the four tasks.
+
+\subsection{Model and Pretraining}
+NyayaLM has 12 pre-norm blocks of width 768 with 12 attention heads, RoPE (base \num{10000}), SwiGLU feed-forward layers of width 2,048, RMSNorm, no biases and tied input and output embeddings, 109.5M parameters in all. It is trained on next-token prediction with steps of \num{524288} tokens (8 sequences of 1,024 tokens, 64 accumulation steps) for \num{4578} steps, 2.4B tokens. Sources are sampled at 52\% web, 30\% Supreme Court and 17\% High Court, so legal text is seen about 2.7 times. AdamW~\cite{35} ($\beta=(0.9,0.95)$, weight decay 0.1) runs with a peak learning rate of $6\times10^{-4}$, 200 warm-up steps and cosine decay to $6\times10^{-5}$, gradient clipping at 1.0 and bfloat16~\cite{36}. The windows of each step are drawn from a generator seeded by the step number, so a resumed run sees the same data. Before the full run, the model overfits one batch (loss 10.46 to 0.0007) and a 42M dry run is killed and resumed exactly.
+
+\subsection{Context Extension}
+The model is trained for 381 more steps (200M tokens) at 2,048 tokens on legal text only, at a constant learning rate of $6\times10^{-5}$~\cite{37}. The gate requires that on held-out 2,048-token windows the loss on positions 1,024--2,047 is no higher than on positions 0--1,023.
+
+\subsection{Downstream Tasks}
+Four IL-TUR tasks are used~\cite{23}: rhetorical roles (RR, 13 classes, 80/10/10 judgments), legal NER (L-NER, 12 types, 105 judgments, 3-fold cross-validation), legal statute identification (LSI, 100 IPC sections, \num{42750}/\num{10181}/\num{13019} cases) and summarisation (SUMM, \num{7030} training and 100 test judgments with headnotes). A task token starts every input. RR classifies the last token of an input made of the sentence and its neighbours. L-NER feeds each 250-token chunk twice and tags the second copy with BIO labels, which lets every token see its right-hand context despite the causal mask. LSI mean-pools the last 2,047 tokens of the facts into 100 sigmoids, with a threshold tuned on the development set. SUMM trains the model to write the headnote after the first 900 and last 400 tokens of the judgment, and decodes with a 4-beam search that blocks repeated trigrams. Fine-tuning uses AdamW at $5\times10^{-5}$ (ten times higher for new layers), early stopping on development data, and seed 1337. Where several settings were tried, the one with the best development score is kept.
+
+Non-neural baselines were built first: TF-IDF of a sentence and its neighbours with position and logistic regression (RR), a word-feature BIO tagger (L-NER), one-vs-rest TF-IDF logistic regression (LSI) and lead-$k$ and TextRank~\cite{33} under a 550-word budget (SUMM). RR and LSI use macro-F1, L-NER strict macro-F1 and SUMM ROUGE~\cite{34}.
+
+\section{Results}
+\subsection{Pretraining and Context Extension}
+Training ran at a median of \num{46815} tokens/s using 8.8\,GB of memory. Validation loss fell at every evaluation (Fig.~\ref{fig:curves}), with no spikes and a maximum gradient norm of 0.84 after warm-up. Final losses are 2.322 nats per token on held-out judgments (perplexity 10.2, 0.76 bits per byte) and 3.370 on web text (1.09 bits per byte). On 30 legal cloze questions such as ``Theft is punishable under Section'', the model ranks the right answer first 27 times (chance: 25\%); its errors pick frequent related sections. Samples read like judgments but invent facts, including a non-existent ``Section 11A of the Arbitration Act''.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_training_curves.png}
+\caption{Validation loss during pretraining and context extension.}
+\label{fig:curves}
+\end{figure}
+
+On 300 held-out 2,048-token windows, the original model's loss on positions 1,024--2,047 is 3.63, against 2.31 on the first half. After extension it is 2.19, below the first half's 2.29, so the model uses the longer context and the gate passes.
+
+\subsection{Downstream Tasks}
+Table~\ref{tab:tasks} and Fig.~\ref{fig:tasks} give the test results. On L-NER, NyayaLM reaches 45.3 strict macro-F1 (folds 44.8, 45.1, 45.9; micro 55.1), 18.8 points above the baseline and 3.3 below InLegalBERT with a CRF. Dates (87.0), courts (76.2) and statutes (67.6) are found reliably; appellants (17.2), respondents (18.2) and witnesses (21.0) are not, because separating them depends on roles stated far away in the judgment. The NER label scheme itself is not the limit: converting the gold spans to token tags and back scores 96.8.
+
+\begin{table}[t]
+\caption{Test results on IL-TUR}
+\label{tab:tasks}
+\centering
+\begin{tabular}{llccc}
+\toprule
+Task & Metric & Baseline & NyayaLM & Best pub. \\
+\midrule
+RR & macro-F1 & 40.1 & \textbf{43.2} & 69.0 \\
+L-NER & strict macro-F1 & 26.5 & \textbf{45.3} & 48.6 \\
+LSI & macro-F1 & \textbf{40.5} & 39.0 & 28.1 \\
+SUMM & ROUGE-L & \textbf{0.281} & 0.260 & 0.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_task_results.png}
+\caption{Test scores of the baselines, NyayaLM and the best published models (ROUGE-L scaled by 100).}
+\label{fig:tasks}
+\end{figure}
+
+On RR, NyayaLM scores 43.2 macro-F1 (46.8 on income-tax and 40.5 on competition-law judgments), above the 40.1 baseline. It overfits quickly: training loss falls from 1.32 to 0.10 in four epochs while development F1 peaks at epoch two, and a lower learning rate with more dropout does not help. Roles depend on a sentence's place in the whole judgment, which a window of neighbours cannot show, and the rarest role has three training examples.
+
+On LSI, NyayaLM scores 39.0 macro-F1, above the published 28.1 but below our TF-IDF baseline at 40.5. Searching the facts for their own gold section numbers shows why: although the facts are anonymised, 16.1\% of test cases mention a gold section verbatim in forms the masking missed, such as ``undersection 302'', covering 7.0\% of all gold labels, and a keyword model exploits this directly. We therefore compare against our baseline rather than the published figure.
+
+On SUMM, NyayaLM's headnotes (mean 436 words) score ROUGE-1/2/L of 0.499/0.260/0.260, against 0.532/0.290/0.281 for TextRank and 0.465/0.216/0.226 for lead-$k$. ROUGE rewards extraction. The generated headnotes are fluent and well structured, but reading them shows factual slips, such as attributing an argument to the wrong party, which mark them as drafts for human review~\cite{43}.
+
+\subsection{Demo}
+The models are served in a Gradio application that analyses a pasted or uploaded judgment in under ten seconds on the GPU. It colours each sentence by role, highlights entities, ranks IPC sections and drafts a headnote, and states each model's measured test score beside its output.
+
+\section{Conclusion}
+NyayaLM shows that a small team can build a legal language model for Indian judgments without any pretrained weights, using one consumer GPU for about 14 hours of training. The model is strongest at extracting structure, coming within 3.3 points of an InLegalBERT-based model on legal NER, while its generated text remains unreliable. Strict evaluation mattered: baselines and a simple leak check changed how the statute results should be read. Future work includes whole-document context for rhetorical roles, a CRF layer for NER, faithfulness checks for headnotes, more data and Indian-language judgments, and instruction tuning for checkable questions about a judgment.
+
+\begin{thebibliography}{00}
+%%BIB%%
+\end{thebibliography}
+
+\end{document}

@@ -8,3 +8,7 @@ __pycache__/
 .claude/
 results/smoke_*.json
 *.log
+
+# humanize batches stay local
+deliverables/humanize_batches/
+deliverables/IEEE_Paper/main.pdf
