@@ -63,8 +63,8 @@ python demo/app.py
 
 | Action | Expected | Time on GPU |
 |---|---|---|
-| Analyse (Supreme Court example, 2,528 words) | 88 sentences, about 78 entities, no IPC section above the threshold (it is not an IPC case) | under 10 s |
-| Analyse (bail example, 800 words) | 62 sentences, about 30 entities, 8 ticked sections | a few seconds |
+| Analyse (Supreme Court example, 2,528 words) | 88 sentences, about 75 entities, no IPC section above the threshold (it is not an IPC case) | under 10 s |
+| Analyse (bail example, 800 words) | 62 sentences, about 26 entities, 8 ticked sections | a few seconds |
 | Draft headnote, beam 4 | ~400 words of text | 2–5 s |
 | Draft tab, 200 tokens | a continued judgment | ~1.5 s |
 
