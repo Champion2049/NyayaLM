@@ -12,3 +12,6 @@ results/smoke_*.json
 # humanize batches stay local
 deliverables/humanize_batches/
 deliverables/IEEE_Paper/main.pdf
+
+# Office lock files
+~$*
