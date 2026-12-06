@@ -11,6 +11,9 @@
 \usepackage{siunitx}
 \sisetup{group-separator={,},group-minimum-digits=4}
 \graphicspath{{figures/}}
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
 \begin{document}
 
 \title{NyayaLM: A Language Model for Indian Court\\Judgments Trained from Scratch\\on a Single Consumer GPU}
@@ -27,7 +30,7 @@ bl.ai.u4aid24017@bl.students.amrita.edu}
 \textit{Amrita Vishwa Vidyapeetham}\\
 Bengaluru, India \\
 bl.ai.u4aid24042@bl.students.amrita.edu}
-\and
+\linebreakand
 \IEEEauthorblockN{3\textsuperscript{rd} Janya Billa}
 \IEEEauthorblockA{\textit{Department of Artificial Intelligence} \\
 \textit{Amrita Vishwa Vidyapeetham}\\
