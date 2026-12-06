@@ -23,7 +23,7 @@ The talk is split into three blocks. Each person presents one block from start t
 
 | Block | Presenter | Slides | Topic | Time |
 |---|---|---|---|---|
-| 1 | Manasvini | 1–7 | Title, why judgments, problem and objectives, literature survey, research gaps, novelty | about 5 min |
+| 1 | Manasvini | 1–7 | Title, why judgments, problem and objectives, literature survey, research gaps, novelty, tasks and evaluation | about 5 min |
 | 2 | Chirayu | 8–13 | System architecture, data pipeline, tokenizer, model, pretraining, pretraining results | about 5 min |
 | 3 | Janya | 14–18 | Fine-tuning, task results, demo, conclusion, future scope | about 5 min |
 | – | All | 19–20 | References (show briefly), thank you and questions | – |
@@ -33,10 +33,10 @@ The talk is split into three blocks. Each person presents one block from start t
 | 1 | Title | Manasvini |
 | 2 | Why Indian judgments? | Manasvini |
 | 3 | Problem statement and objectives | Manasvini |
-| 4 | Literature survey: language models | Manasvini |
-| 5 | Literature survey: legal NLP | Manasvini |
-| 6 | Research gaps | Manasvini |
-| 7 | Novelty and contributions | Manasvini |
+| 4 | Literature survey | Manasvini |
+| 5 | Research gaps | Manasvini |
+| 6 | Novelty and contributions | Manasvini |
+| 7 | Methodology: tasks and evaluation | Manasvini |
 | 8 | System architecture | Chirayu |
 | 9 | Methodology: data pipeline | Chirayu |
 | 10 | Methodology: tokenizer | Chirayu |

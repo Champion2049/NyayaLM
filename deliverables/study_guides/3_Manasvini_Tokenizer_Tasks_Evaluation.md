@@ -19,18 +19,17 @@ Your part: the literature survey and research gaps, the tokenizer, the four down
 
 **What to say:** "Our problem: can a small team build a useful legal language model without borrowing anyone's weights, and how close can it get to models built on much larger pretrained encoders? Four objectives: build everything from scratch; teach it Indian legal text on one 12 GB GPU; measure it honestly against baselines and published results on the IL-TUR benchmark; and make it usable through a demo that shows its own accuracy. Next, what has been done before."
 
-### Slide 4: Literature survey: language models
-**On the slide:** a table of six works, what each did and what we used.
+### Slide 4: Literature survey
+**On the slide:** one table of seven rows: the work, its key idea, and how it shapes NyayaLM. The top four rows are general language models; the bottom three are legal NLP.
 
-**What to say (about 50 s):** "Our model builds on six lines of work. The Transformer from 2017 replaced recurrence with attention. GPT-2 showed that one decoder trained to predict the next word learns many tasks; we use the same objective. LLaMA combined RMSNorm, SwiGLU and rotary positions; we use that block design at 110M. RoPE, the rotary embedding, is also what let us extend the context. The Chinchilla paper showed that about 20 tokens per parameter is compute-optimal, which is why 2.4 billion tokens suits our 110M model. And TinyStories and phi-1 showed that small models trained on clean, focused data can do surprisingly well, which is our bet too."
+**What to say (about 60 s):** "We built on two strands of work. From general language models: the Transformer replaced recurrence with attention, and GPT-2 showed that one decoder trained to predict the next word learns many tasks; that is our objective. LLaMA combined RMSNorm, SwiGLU and rotary positions, and we use that block at 110M; RoPE is also what let us extend the context to 2,048 tokens. Chinchilla showed that about 20 tokens per parameter is compute-optimal, which is why 2.4 billion tokens suits our model. TinyStories and phi-1 showed that small models on clean data do well, which is our bet too. On the legal side, LEGAL-BERT and InLegalBERT adapted BERT to legal text; InLegalBERT was re-trained on 5.4 million Indian legal documents. Both start from pretrained encoders and cannot generate text. IL-TUR collects Indian legal tasks with a leaderboard, and we use four of them. The best task models, for rhetorical roles, statutes and summaries, all start from large pretrained models; they are what we compare against."
 
-### Slide 5: Literature survey: legal NLP
-**What to say:** "On the legal side: LEGAL-BERT pretrained BERT on European, UK and US law. InLegalBERT re-trained a legal BERT on 5.4 million Indian legal documents; it gives the best results on several Indian tasks. IL-TUR is the benchmark that collects Indian legal tasks with a leaderboard; we use four of them. For our individual tasks: the rhetorical-role dataset with 69.0 F1 from a multi-task BERT, LeSICiN for statute identification, and IN-Abs for summarisation, where Legal-LED does best. All of these start from large pretrained models."
+**If asked about a specific paper:** the rhetorical-role dataset's best model is a multi-task BERT at 69.0 F1; LeSICiN does statute identification with a graph; IN-Abs is the summarisation dataset, where Legal-LED does best.
 
-### Slide 6: Research gaps
+### Slide 5: Research gaps
 **What to say:** "Four gaps. One: there is no Indian legal language model trained from scratch, so nobody knows what in-domain data alone can do. Two: legal pretraining is done on clusters; what can one consumer GPU do? Three: published scores rarely include simple baselines, decontamination or leakage checks. Four: research models stay in papers; there is no open tool that shows its own accuracy. Here is what is new in our work."
 
-### Slide 7: Novelty and contributions
+### Slide 6: Novelty and contributions
 **On the slide:** five contributions.
 
 **What to say:** Go through them in order, one sentence each.
@@ -41,6 +40,13 @@ Your part: the literature survey and research gaps, the tokenizer, the four down
 - **Self-measuring demo.** Each output shows its own test score.
 
 **If asked "what is actually new?":** No one had trained an Indian legal language model from scratch and measured it against the benchmark; and our evaluation found a leak in the LSI task.
+
+### Slide 7: Methodology: tasks and evaluation
+**On the slide:** a table of the four IL-TUR tasks (output, data, metric) and three evaluation rules.
+
+**What to say (about 60 s):** "Before training anything, we fixed how we would measure it. We use four IL-TUR tasks. Rhetorical roles: label every sentence with one of 13 roles, scored by macro-F1. Legal entities: find spans of 12 entity types, scored by strict macro-F1, where a span counts only if its type and both boundaries are exact. Statute identification: predict which of 100 IPC sections apply from the case facts. And headnotes: write the summary of a judgment, scored by ROUGE. Each task has a public, human-labelled test set and a published best score. We followed three rules. Baselines first: a simple non-neural model for every task, so we know what the neural model adds. Clean test sets: any training document that shares more than 5% of its 13-word shingles with test text is removed. And all choices, epochs, thresholds and settings, are made on dev data, never on test."
+
+**If asked "why macro-F1?":** it averages the F1 of each class, so rare classes such as overruled precedent count as much as common ones.
 
 **Handover:** "Chirayu will now take you through how we built it."
 

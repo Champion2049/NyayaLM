@@ -186,44 +186,34 @@ text(s, "Problem: can a small team build a useful legal language model without b
         "how close can it get to models built on much larger pretrained encoders?",
      1.8, 6.05, 9.7, 0.7, size=11.5, align=PP_ALIGN.CENTER)
 
-# 4. Literature I
-s = new_slide("Presenter: Manasvini. The general language-model work we built on: the Transformer, GPT-style decoders, "
-              "the LLaMA design choices (RMSNorm, SwiGLU, RoPE), compute-optimal scaling and evidence that small "
-              "models trained on clean data can do well.")
-title(s, "Literature survey:\nlanguage models", 0.55, 1.0, 7, 1.6, size=44)
-icon(s, "hourglass", 11.75, 1.0, h=0.9)
-rows = [["Work", "Key idea", "What we used"],
-        ["Vaswani et al., 2017 [1]", "Transformer: self-attention replaces recurrence", "Decoder-only Transformer blocks"],
-        ["Radford et al., 2019 [2]", "GPT-2: one decoder learns many tasks from next-token prediction",
-         "Causal LM objective, tied embeddings"],
-        ["Touvron et al., 2023 [3]", "LLaMA: RMSNorm, SwiGLU and rotary positions in a strong open model",
-         "Same block design at 110M"],
-        ["Su et al., 2024 [4]", "RoPE: rotary position embedding", "Positions, and 1,024 → 2,048 extension"],
-        ["Hoffmann et al., 2022 [5]", "Chinchilla: about 20 tokens per parameter is compute-optimal",
+# 4. Literature survey
+s = new_slide("Presenter: Manasvini. Two strands of work. General language models gave us the design: the Transformer "
+              "and GPT-style decoders, the LLaMA block (RMSNorm, SwiGLU, RoPE), compute-optimal scaling and evidence "
+              "that small models on clean data do well. Legal NLP gave us the targets: Indian legal models are "
+              "encoders adapted from pretrained BERT checkpoints, and IL-TUR gives human-labelled tasks with "
+              "published best scores to compare against.")
+title(s, "Literature survey", 0.55, 0.95, 8, 1.0, size=44)
+text(s, "What we built on, and where existing work stops short of our goal.", 0.55, 1.85, 9, 0.5, size=12.5)
+icon(s, "magnifier", 11.85, 0.95, h=0.8)
+rows = [["Work", "Key idea", "How it shapes NyayaLM"],
+        ["Vaswani et al. 2017; Radford et al. 2019 [1], [2]",
+         "Transformer; GPT-2 learns many tasks from next-token prediction", "Decoder-only causal language model"],
+        ["Touvron et al. 2023; Su et al. 2024 [3], [4]", "LLaMA block: RMSNorm, SwiGLU, rotary positions (RoPE)",
+         "Same block at 110M; RoPE lets us extend to 2,048 tokens"],
+        ["Hoffmann et al. 2022 [5]", "Chinchilla: about 20 tokens per parameter is compute-optimal",
          "2.4B tokens for 110M parameters"],
         ["Eldan & Li 2023; Gunasekar et al. 2023 [6], [7]", "Small models trained on clean, focused data do well",
-         "Small model, filtered legal + FineWeb-Edu data"]]
-grid(s, 0.55, 2.85, [3.3, 5.2, 3.7], rows, [0.45] + [0.58] * 6, size=10)
+         "Filtered legal text + FineWeb-Edu"],
+        ["Chalkidis et al. 2020; Paul et al. 2023 [8], [9]",
+         "LEGAL-BERT and InLegalBERT: BERT re-trained on legal text",
+         "Gap: start from pretrained encoders, no generation"],
+        ["Joshi et al. 2024 [10]", "IL-TUR: benchmark of Indian legal tasks with a leaderboard",
+         "Our four tasks and the published best scores"],
+        ["Malik 2022; Paul 2022; Shukla 2022 [11]–[13]", "Task models for rhetorical roles, statutes and summaries",
+         "Comparison targets; all use large pretrained models"]]
+grid(s, 0.55, 2.55, [3.6, 4.6, 4.0], rows, [0.42] + [0.56] * 7, size=9.5)
 
-# 5. Literature II
-s = new_slide("Presenter: Manasvini. Legal NLP work. The Indian-law models are encoders adapted from BERT-style "
-              "pretrained checkpoints; IL-TUR gives us human-labelled tasks and published best scores to compare "
-              "against.")
-title(s, "Literature survey:\nlegal NLP", 0.55, 1.0, 7, 1.6, size=44)
-icon(s, "magnifier", 11.85, 1.05, h=0.8)
-rows = [["Work", "Contribution", "Limitation for our goal"],
-        ["Chalkidis et al., 2020 [8]", "LEGAL-BERT: BERT pretrained on EU, UK and US legal text", "Not Indian law; encoder only"],
-        ["Paul et al., 2023 [9]", "InLegalBERT: legal BERT re-trained on 5.4M Indian legal documents",
-         "Starts from a pretrained model; no generation"],
-        ["Joshi et al., 2024 [10]", "IL-TUR: benchmark of Indian legal tasks with leaderboard",
-         "Evaluation only; we use 4 of its tasks"],
-        ["Malik et al., 2022 [11]", "Rhetorical roles in CL/IT judgments; MTL-BERT 69.0 macro-F1", "Pretrained encoder"],
-        ["Paul et al., 2022 [12]", "LeSICiN: statute identification with a heterogeneous graph", "Task-specific model"],
-        ["Shukla et al., 2022 [13]", "IN-Abs summaries; extractive vs abstractive (Legal-LED)",
-         "Large pretrained seq2seq models"]]
-grid(s, 0.55, 2.85, [3.0, 5.4, 3.8], rows, [0.45] + [0.58] * 6, size=10)
-
-# 6. Research gaps
+# 5. Research gaps
 s = new_slide("Presenter: Manasvini. Four gaps that shape our design: no from-scratch generative model for Indian law, "
               "no evidence on what one consumer GPU can do, evaluations that skip simple baselines and leakage "
               "checks, and no open end-to-end tool that measures itself.")
@@ -240,11 +230,11 @@ gaps = [("1. No from-scratch Indian legal LM", "Indian legal models start from p
 for i, (h, b) in enumerate(gaps):
     card(s, 0.55 + (i % 2) * 6.2, 3.0 + (i // 2) * 1.85, 5.95, 1.65, h, b, hsize=12.5, bsize=10.5, align=PP_ALIGN.LEFT)
 
-# 7. Novelty
+# 6. Novelty
 s = new_slide("Presenter: Manasvini. What is new. Everything is our own code and our own weights; the tokenizer is "
               "tuned for legal numbering; the whole thing ran on one GPU in about 14 hours of training; and the "
               "evaluation is deliberately strict (baselines first, decontamination, dev-only model selection), which "
-              "is how we found a label leak in one benchmark task. Then hand over to Chirayu for the system design.")
+              "is how we found a label leak in one benchmark task.")
 title(s, "Novelty and\ncontributions", 0.55, 1.15, 5.2, 1.9, size=48)
 text(s, "Five things this project contributes beyond the existing work.", 0.55, 3.15, 4.6, 0.8, size=12.5)
 discs(s)
@@ -256,6 +246,31 @@ nov = [("Fully from scratch", "Data, tokenizer, model, training and evaluation c
 for i, (h, b) in enumerate(nov):
     col, row = i % 2, i // 2
     item(s, 6.0 + col * 3.6, 1.25 + row * 1.75, 3.45, h, b, hsize=12, bsize=10)
+
+# 7. Methodology: tasks and evaluation
+s = new_slide("Presenter: Manasvini. Before training anything we fixed how we would measure it. Four IL-TUR tasks: "
+              "sentence roles, legal entities, IPC sections from case facts, and headnotes from IN-Abs. Each has a "
+              "public, human-labelled test set and a published best score. Three rules: build a simple non-neural "
+              "baseline for every task first; remove any training document that overlaps a test set; and choose "
+              "models on dev data only, never on test. Handover: Chirayu will now take you through how we built it.")
+title(s, "Methodology:\ntasks and evaluation", 0.55, 1.0, 5.4, 1.7, size=40)
+text(s, "We fixed how NyayaLM would be measured before training it: four IL-TUR tasks, each with a public "
+        "human-labelled test set and a published best score.", 0.55, 2.85, 5.0, 1.3, size=12)
+grid(s, 6.0, 1.0, [1.35, 2.1, 2.2, 1.15],
+     [["Task", "Output", "Data (train / dev / test)", "Metric"],
+      ["Roles (RR)", "One of 13 roles per sentence", "80 / 10 / 10 judgments", "macro-F1"],
+      ["Entities (L-NER)", "Spans of 12 entity types", "105 judgments, 3-fold CV", "strict macro-F1"],
+      ["Sections (LSI)", "IPC sections (of 100) from facts", "42,750 / 10,181 / 13,019 cases", "macro-F1"],
+      ["Headnotes", "Judgment headnote (IN-Abs)", "7,030 train / 100 test", "ROUGE-1/2/L"]],
+     [0.45, 0.62, 0.62, 0.62, 0.62], head_size=10.5, size=9.5)
+for i, (h, b) in enumerate([("Baselines first", "TF-IDF + logistic regression, a word-feature BIO tagger, lead-k "
+                                                "and TextRank, built before any neural model."),
+                            ("Clean test sets", "Training documents sharing over 5% of their 13-word shingles with "
+                                                "any test text are removed."),
+                            ("Dev-only choices", "Epochs, thresholds and settings are picked on dev data; test "
+                                                 "scores are never used to choose.")]):
+    item(s, 0.55 + i * 4.2, 4.85, 4.0, h, b, hsize=12, bsize=10)
+discs(s)
 
 # 8. System architecture
 s = new_slide("Presenter: Chirayu. Walk left to right: data, tokenizer, pretraining, context extension, then four "
