@@ -1,32 +1,25 @@
 # Study Guide: Chirayu Nilesh Chaudhari (Model and Training)
 
-Your part: the model architecture, the training loop, pretraining, context extension, and Gates 3 to 5. Your slides: **1, 7, 8, 9, 12 and 13**.
+Your part: the model architecture, the training loop, pretraining, context extension, and Gates 3 to 5. Your slides: **8–13**, in one block. You take over from Manasvini after slide 7, present the middle block, then hand over to Janya after slide 13. Slides 9 and 10 cover work Janya and Manasvini built; their guides have the details.
 
 ## Part A. Your slides, explained
-
-### Slide 1: Title
-**On the slide:** the project name, a one-paragraph description and the team and guide.
-
-**What to say (about 30 s):** "Good morning. We are Team 2. Our project is NyayaLM, a language model for Indian court judgments that we built entirely from scratch: our own data pipeline, our own tokenizer, our own model and training code, trained on a single 12 GB GPU, with no pretrained weights and no AI APIs. I'm Chirayu, with Manasvini and Janya, under the guidance of Dr. Priyanka Vivek. Janya will start with why we chose this problem."
-
-### Slide 7: Novelty and contributions
-**On the slide:** five contributions.
-
-**What to say:** Go through them in order, one sentence each.
-- **Fully from scratch.** Every component is our code; no borrowed weights. Most legal models start from BERT.
-- **Legal-aware tokenizer.** Section numbers like 302 are one token; legal text is 6% shorter (Manasvini will explain).
-- **One consumer GPU.** 110M parameters, 2.4B tokens in about 13 hours, then 2,048-token context in 81 minutes.
-- **Strict, honest evaluation.** Baselines first, decontamination, choosing models only on the development set. This is how we found a label leak in one benchmark task.
-- **Self-measuring demo.** Each output shows its own test score.
-
-**If asked "what is actually new?":** No one had trained an Indian legal language model from scratch and measured it against the benchmark; and our evaluation found a leak in the LSI task.
 
 ### Slide 8: System architecture
 **On the slide:** the six-stage pipeline diagram.
 
 **What to say:** Walk left to right. "Raw judgments go through the data pipeline, then the tokenizer, then pretraining at 1,024 tokens, then context extension to 2,048. That one model is then fine-tuned four times, once per task, and the four task models power the demo. Each stage ends with a gate, a test that must pass before the next stage starts. For example, the model had to memorise a single batch perfectly before we spent 13 hours of GPU time on it."
 
-### Slide 9: Model architecture
+### Slide 9: Methodology: data pipeline
+**On the slide:** the funnel for Supreme Court and High Court documents; three bullet items.
+
+**What to say:** "Our data comes from the Supreme Court and High Court judgment collections on the AWS Open Data Registry, licensed CC-BY-4.0, plus FineWeb-Edu for general English. For judgments we extract text from the PDFs with PyMuPDF, remove page numbers and running headers, and rebuild paragraphs. We drop scanned, short and non-English documents and documents full of OCR errors. Then we remove exact duplicates with SHA-1 hashes and near-duplicates with MinHash. Finally, decontamination: we drop any document whose 13-word sequences overlap more than 5% with any test document of the benchmarks, so the model can't have seen test answers. Of 43,502 Supreme Court documents, 36,026 remain; of 116,607 High Court documents, 102,739. That gives 1.68 billion training tokens. Next, the tokenizer we trained on this data."
+
+### Slide 10: Methodology: tokenizer
+**On the slide:** fertility table, why grouped digits, special tokens, checks.
+
+**What to say:** "We trained our own byte-level BPE tokenizer with 32,000 tokens, on 2 GB of our corpus, half legal and half web. Byte-level means it can encode any text without unknown tokens. We compared two versions. One splits every digit separately; the other keeps numbers in groups of up to three digits with their leading space. On legal text the grouped version needs 1.375 tokens per word against 1.466, 6% fewer, and 'Section 302' becomes two tokens instead of five. So the same window holds more of a judgment. We added special tokens for document boundaries, separators and the four tasks. It reproduces 1,000 test documents exactly."
+
+### Slide 11: Model architecture
 **On the slide:** the decoder diagram; shape and design choices.
 
 **What to say:** "It's a decoder-only Transformer, the same family as GPT, with the block design from LLaMA. Tokens become 768-dimensional vectors and pass through 12 identical blocks. Each block has two parts: causal self-attention with 12 heads, where each token looks at the tokens before it, and a SwiGLU feed-forward layer. Before each part we normalise with RMSNorm, and each part's output is added back to its input (a residual connection). Positions are encoded with rotary embeddings. At the end, the output layer shares its weights with the input embedding. 109.5 million parameters, about the size of GPT-2 small."
@@ -39,7 +32,7 @@ Your part: the model architecture, the training loop, pretraining, context exten
 ### Slide 13: Results: pretraining
 **On the slide:** the loss curve, the context-extension bar chart, three key numbers.
 
-**What to say:** "Validation loss fell at every evaluation, with no spikes. Final loss on held-out judgments is 2.32 nats per token, a perplexity of 10.2, while web text is 3.37: legal text is more predictable. On 30 legal fill-in-the-blank questions, like 'Theft is punishable under Section ___', the model picks the right answer 27 times; chance is 25%. On the right: before extension, the model fell apart past position 1,024 (loss 3.63). After extension, the second half of a window is actually easier than the first (2.19 against 2.29), which proves it uses the longer context. Now Manasvini will show how we fine-tuned it."
+**What to say:** "Validation loss fell at every evaluation, with no spikes. Final loss on held-out judgments is 2.32 nats per token, a perplexity of 10.2, while web text is 3.37: legal text is more predictable. On 30 legal fill-in-the-blank questions, like 'Theft is punishable under Section ___', the model picks the right answer 27 times; chance is 25%. On the right: before extension, the model fell apart past position 1,024 (loss 3.63). After extension, the second half of a window is actually easier than the first (2.19 against 2.29), which proves it uses the longer context. Janya will now show how we fine-tuned it and what it achieved."
 
 ## Part B. Deep dive: what you must understand
 

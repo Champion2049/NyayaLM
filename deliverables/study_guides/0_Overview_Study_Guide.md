@@ -19,32 +19,41 @@ Finally, we built a demo website (Gradio) where you paste a judgment and see all
 
 ## 2. Who presents what
 
+The talk is split into three blocks. Each person presents one block from start to finish, then hands over once. Nobody speaks twice.
+
+| Block | Presenter | Slides | Topic | Time |
+|---|---|---|---|---|
+| 1 | Manasvini | 1–7 | Title, why judgments, problem and objectives, literature survey, research gaps, novelty | about 5 min |
+| 2 | Chirayu | 8–13 | System architecture, data pipeline, tokenizer, model, pretraining, pretraining results | about 5 min |
+| 3 | Janya | 14–18 | Fine-tuning, task results, demo, conclusion, future scope | about 5 min |
+| – | All | 19–20 | References (show briefly), thank you and questions | – |
+
 | Slide | Title | Presenter |
 |---|---|---|
-| 1 | Title | Chirayu |
-| 2 | Why Indian judgments? | Janya |
-| 3 | Problem statement and objectives | Janya |
+| 1 | Title | Manasvini |
+| 2 | Why Indian judgments? | Manasvini |
+| 3 | Problem statement and objectives | Manasvini |
 | 4 | Literature survey: language models | Manasvini |
 | 5 | Literature survey: legal NLP | Manasvini |
 | 6 | Research gaps | Manasvini |
-| 7 | Novelty and contributions | Chirayu |
+| 7 | Novelty and contributions | Manasvini |
 | 8 | System architecture | Chirayu |
-| 9 | Model architecture | Chirayu |
-| 10 | Methodology: data pipeline | Janya |
-| 11 | Methodology: tokenizer | Manasvini |
+| 9 | Methodology: data pipeline | Chirayu |
+| 10 | Methodology: tokenizer | Chirayu |
+| 11 | Model architecture | Chirayu |
 | 12 | Methodology: pretraining | Chirayu |
 | 13 | Results: pretraining | Chirayu |
-| 14 | Methodology: fine-tuning on IL-TUR | Manasvini |
-| 15 | Results: downstream tasks | Manasvini |
+| 14 | Methodology: fine-tuning on IL-TUR | Janya |
+| 15 | Results: downstream tasks | Janya |
 | 16 | Demo | Janya |
 | 17 | Conclusion | Janya |
 | 18 | Future scope | Janya |
 | 19 | References | (show briefly, no talk) |
 | 20 | Thank you | All |
 
-Each of us has six slides. Target about 45 to 50 seconds per slide, about 15 minutes in total. The speaker notes in the PowerPoint file repeat the key points for each slide.
+The two handovers are at the end of slide 7 (Manasvini to Chirayu) and slide 13 (Chirayu to Janya). The presentation split does not follow who built what: you may present a part someone else built, so read that person's guide for the details behind your slides. Target about 45 seconds per slide, about 15 minutes in total. The speaker notes in the PowerPoint file repeat the key points for each slide.
 
-Handover lines keep it smooth, for example: "Now Manasvini will walk you through what has been done before." / "With the data ready, Manasvini built the tokenizer."
+The handover lines are: "Chirayu will now take you through how we built it." (end of slide 7) and "Janya will now show how we fine-tuned it and what it achieved." (end of slide 13).
 
 ## 3. Key ideas, explained simply
 

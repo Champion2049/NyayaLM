@@ -1,23 +1,18 @@
 # Study Guide: Janya Billa (Data and Demo)
 
-Your part: the problem and objectives, the data pipeline (download, extraction, cleaning, deduplication, decontamination and splits), the demo, and the conclusion and future scope. Your slides: **2, 3, 10, 16, 17 and 18**.
+Your part: the problem and objectives, the data pipeline (download, extraction, cleaning, deduplication, decontamination and splits), the demo, and the conclusion and future scope. Your slides: **14–18**, in one block. You take over from Chirayu after slide 13 and present the last block, ending with the thank-you slide and questions. Slides 14 and 15 cover work Manasvini built; her guide has the details.
 
 ## Part A. Your slides, explained
 
-### Slide 2: Why Indian judgments?
-**On the slide:** three reasons: long and dense, legal English, huge volume.
+### Slide 14: Methodology: fine-tuning on IL-TUR
+**On the slide:** the input formats for the four tasks; baselines; training; model choice.
 
-**What to say (about 45 s):** "Court judgments are the main record of Indian law, but they are hard to read. A Supreme Court judgment in our corpus is about 5,900 words long, and facts, arguments, precedents and the ruling are mixed together in one block. Meaning is carried by section numbers, party roles and citations that non-lawyers struggle with. And there are crores of pending cases and openly published collections of nearly 18 million High Court judgments, far more than anyone can read. Most language models are trained on general web text, so they are not built for this."
+**What to say:** "For each task we start from the pretrained model, put a task token at the start, and add a small output layer. For roles, the input is the sentence with its neighbours, and the last token is classified into 13 roles. For entities, a causal model can't see the right-hand context, so we feed each chunk twice and tag the second copy, which can see the whole first copy. For IPC sections, we read the last 2,047 tokens of the facts and predict 100 sections at once. For headnotes, the model reads the start and end of the judgment and writes the headnote. Before any of this we built simple baselines: TF-IDF with logistic regression, a word-feature tagger and TextRank. We chose every setting on the development set; the test set was used only once."
 
-### Slide 3: Problem statement and objectives
-**On the slide:** four objective cards and the problem statement.
+### Slide 15: Results: downstream tasks
+**On the slide:** grouped bar chart and four takeaways.
 
-**What to say:** "Our problem: can a small team build a useful legal language model without borrowing anyone's weights, and how close can it get to models built on much larger pretrained encoders? Four objectives: build everything from scratch; teach it Indian legal text on one 12 GB GPU; measure it honestly against baselines and published results on the IL-TUR benchmark; and make it usable through a demo that shows its own accuracy. Manasvini will now cover what has been done before."
-
-### Slide 10: Methodology: data pipeline
-**On the slide:** the funnel for Supreme Court and High Court documents; three bullet items.
-
-**What to say:** "Our data comes from the Supreme Court and High Court judgment collections on the AWS Open Data Registry, licensed CC-BY-4.0, plus FineWeb-Edu for general English. For judgments we extract text from the PDFs with PyMuPDF, remove page numbers and running headers, and rebuild paragraphs. We drop scanned, short and non-English documents and documents full of OCR errors. Then we remove exact duplicates with SHA-1 hashes and near-duplicates with MinHash. Finally, decontamination: we drop any document whose 13-word sequences overlap more than 5% with any test document of the benchmarks, so the model can't have seen test answers. Of 43,502 Supreme Court documents, 36,026 remain; of 116,607 High Court documents, 102,739. That gives 1.68 billion training tokens. Manasvini built the tokenizer on this data."
+**What to say:** "Entities are our strongest result: 45.3, almost 19 points above the baseline and only 3.3 below a model built on InLegalBERT. On roles we beat the baseline, 43.2 against 40.1, but the best published model is at 69; our model overfits after two epochs. On IPC sections we beat the published 28.1 but not our own keyword baseline at 40.5; we found that in 7% of labels the section number is written in the facts, which a keyword model can just read. On headnotes we get ROUGE-L 0.260 against 0.281 for TextRank; ROUGE rewards copying sentences, and our headnotes are fluent but can contain errors. Now let me show you the demo."
 
 ### Slide 16: Demo
 **On the slide:** two screenshots (entities, IPC sections).

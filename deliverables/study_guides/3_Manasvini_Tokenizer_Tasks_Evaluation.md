@@ -1,8 +1,23 @@
 # Study Guide: Manasvini Kandikonda (Tokenizer, Tasks and Evaluation)
 
-Your part: the literature survey and research gaps, the tokenizer, the four downstream tasks with their baselines and fine-tuning, and the results analysis. Your slides: **4, 5, 6, 11, 14 and 15**.
+Your part: the literature survey and research gaps, the tokenizer, the four downstream tasks with their baselines and fine-tuning, and the results analysis. Your slides: **1–7**, in one block. You open the talk and present the first block, then hand over to Chirayu after slide 7.
 
 ## Part A. Your slides, explained
+
+### Slide 1: Title
+**On the slide:** the project name, a one-paragraph description and the team and guide.
+
+**What to say (about 30 s):** "Good morning. We are Team 2. Our project is NyayaLM, a language model for Indian court judgments that we built entirely from scratch: our own data pipeline, our own tokenizer, our own model and training code, trained on a single 12 GB GPU, with no pretrained weights and no AI APIs. I'm Manasvini, with Chirayu and Janya, under the guidance of Dr. Priyanka Vivek. Let me start with why we chose this problem."
+
+### Slide 2: Why Indian judgments?
+**On the slide:** three reasons: long and dense, legal English, huge volume.
+
+**What to say (about 45 s):** "Court judgments are the main record of Indian law, but they are hard to read. A Supreme Court judgment in our corpus is about 5,900 words long, and facts, arguments, precedents and the ruling are mixed together in one block. Meaning is carried by section numbers, party roles and citations that non-lawyers struggle with. And there are crores of pending cases and openly published collections of nearly 18 million High Court judgments, far more than anyone can read. Most language models are trained on general web text, so they are not built for this."
+
+### Slide 3: Problem statement and objectives
+**On the slide:** four objective cards and the problem statement.
+
+**What to say:** "Our problem: can a small team build a useful legal language model without borrowing anyone's weights, and how close can it get to models built on much larger pretrained encoders? Four objectives: build everything from scratch; teach it Indian legal text on one 12 GB GPU; measure it honestly against baselines and published results on the IL-TUR benchmark; and make it usable through a demo that shows its own accuracy. Next, what has been done before."
 
 ### Slide 4: Literature survey: language models
 **On the slide:** a table of six works, what each did and what we used.
@@ -13,22 +28,21 @@ Your part: the literature survey and research gaps, the tokenizer, the four down
 **What to say:** "On the legal side: LEGAL-BERT pretrained BERT on European, UK and US law. InLegalBERT re-trained a legal BERT on 5.4 million Indian legal documents; it gives the best results on several Indian tasks. IL-TUR is the benchmark that collects Indian legal tasks with a leaderboard; we use four of them. For our individual tasks: the rhetorical-role dataset with 69.0 F1 from a multi-task BERT, LeSICiN for statute identification, and IN-Abs for summarisation, where Legal-LED does best. All of these start from large pretrained models."
 
 ### Slide 6: Research gaps
-**What to say:** "Four gaps. One: there is no Indian legal language model trained from scratch, so nobody knows what in-domain data alone can do. Two: legal pretraining is done on clusters; what can one consumer GPU do? Three: published scores rarely include simple baselines, decontamination or leakage checks. Four: research models stay in papers; there is no open tool that shows its own accuracy. Chirayu will now explain what is new in our work."
+**What to say:** "Four gaps. One: there is no Indian legal language model trained from scratch, so nobody knows what in-domain data alone can do. Two: legal pretraining is done on clusters; what can one consumer GPU do? Three: published scores rarely include simple baselines, decontamination or leakage checks. Four: research models stay in papers; there is no open tool that shows its own accuracy. Here is what is new in our work."
 
-### Slide 11: Methodology: tokenizer
-**On the slide:** fertility table, why grouped digits, special tokens, checks.
+### Slide 7: Novelty and contributions
+**On the slide:** five contributions.
 
-**What to say:** "We trained our own byte-level BPE tokenizer with 32,000 tokens, on 2 GB of our corpus, half legal and half web. Byte-level means it can encode any text without unknown tokens. We compared two versions. One splits every digit separately; the other keeps numbers in groups of up to three digits with their leading space. On legal text the grouped version needs 1.375 tokens per word against 1.466, 6% fewer, and 'Section 302' becomes two tokens instead of five. So the same window holds more of a judgment. We added special tokens for document boundaries, separators and the four tasks. It reproduces 1,000 test documents exactly."
+**What to say:** Go through them in order, one sentence each.
+- **Fully from scratch.** Every component is our code; no borrowed weights. Most legal models start from BERT.
+- **Legal-aware tokenizer.** Section numbers like 302 are one token; legal text is 6% shorter (Chirayu will explain).
+- **One consumer GPU.** 110M parameters, 2.4B tokens in about 13 hours, then 2,048-token context in 81 minutes.
+- **Strict, honest evaluation.** Baselines first, decontamination, choosing models only on the development set. This is how we found a label leak in one benchmark task.
+- **Self-measuring demo.** Each output shows its own test score.
 
-### Slide 14: Methodology: fine-tuning on IL-TUR
-**On the slide:** the input formats for the four tasks; baselines; training; model choice.
+**If asked "what is actually new?":** No one had trained an Indian legal language model from scratch and measured it against the benchmark; and our evaluation found a leak in the LSI task.
 
-**What to say:** "For each task we start from the pretrained model, put a task token at the start, and add a small output layer. For roles, the input is the sentence with its neighbours, and the last token is classified into 13 roles. For entities, a causal model can't see the right-hand context, so we feed each chunk twice and tag the second copy, which can see the whole first copy. For IPC sections, we read the last 2,047 tokens of the facts and predict 100 sections at once. For headnotes, the model reads the start and end of the judgment and writes the headnote. Before any of this we built simple baselines: TF-IDF with logistic regression, a word-feature tagger and TextRank. We chose every setting on the development set; the test set was used only once."
-
-### Slide 15: Results: downstream tasks
-**On the slide:** grouped bar chart and four takeaways.
-
-**What to say:** "Entities are our strongest result: 45.3, almost 19 points above the baseline and only 3.3 below a model built on InLegalBERT. On roles we beat the baseline, 43.2 against 40.1, but the best published model is at 69; our model overfits after two epochs. On IPC sections we beat the published 28.1 but not our own keyword baseline at 40.5; we found that in 7% of labels the section number is written in the facts, which a keyword model can just read. On headnotes we get ROUGE-L 0.260 against 0.281 for TextRank; ROUGE rewards copying sentences, and our headnotes are fluent but can contain errors. Janya will now show the demo."
+**Handover:** "Chirayu will now take you through how we built it."
 
 ## Part B. Deep dive: the tokenizer
 

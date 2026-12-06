@@ -134,8 +134,8 @@ def grid(slide, x, y, widths, rows, row_h, head_size=11, size=9.5):
 
 # ---------------------------------------------------------------- slides
 # 1. Title
-s = new_slide("Presenter: Chirayu (opening). One line on what NyayaLM is, introduce the team and the guide, "
-              "then hand over to Janya for the motivation.")
+s = new_slide("Presenter: Manasvini (opening). One line on what NyayaLM is, introduce the team and the guide, "
+              "then go straight on to the motivation.")
 icon(s, "computer", 0.75, 1.25, h=5.1)
 icon(s, "magnifier", 5.05, 0.7, h=0.7)
 icon(s, "hourglass", 0.55, 5.6, h=0.95)
@@ -148,7 +148,7 @@ text(s, "Chirayu Nilesh Chaudhari · Manasvini Kandikonda · Janya Billa\n"
      5.8, 6.15, 7.0, 0.7, size=11, color=BLACK, align=PP_ALIGN.RIGHT)
 
 # 2. Introduction
-s = new_slide("Presenter: Janya. Judgments are the primary record of Indian law, but they are long, English-only and "
+s = new_slide("Presenter: Manasvini. Judgments are the primary record of Indian law, but they are long, English-only and "
               "written in legal style. Litigants depend on lawyers to explain them, and readers face an enormous "
               "volume. Language models can help, but most are trained on general web text and are not built for this "
               "register. That is the gap NyayaLM starts from.")
@@ -168,7 +168,7 @@ item(s, 6.6, 4.75, 6.1, "Huge and growing volume",
      "million High Court judgments.")
 
 # 3. Objectives
-s = new_slide("Presenter: Janya. Four objectives. Stress that 'from scratch' is a constraint we kept everywhere, "
+s = new_slide("Presenter: Manasvini. Four objectives. Stress that 'from scratch' is a constraint we kept everywhere, "
               "including evaluation (no BERTScore, no external models), and that every claim is measured on public "
               "human-labelled test sets.")
 title(s, "Problem statement\nand objectives", 1.5, 1.05, 10.3, 1.6, size=46, align=PP_ALIGN.CENTER)
@@ -241,10 +241,10 @@ for i, (h, b) in enumerate(gaps):
     card(s, 0.55 + (i % 2) * 6.2, 3.0 + (i // 2) * 1.85, 5.95, 1.65, h, b, hsize=12.5, bsize=10.5, align=PP_ALIGN.LEFT)
 
 # 7. Novelty
-s = new_slide("Presenter: Chirayu. What is new. Everything is our own code and our own weights; the tokenizer is "
+s = new_slide("Presenter: Manasvini. What is new. Everything is our own code and our own weights; the tokenizer is "
               "tuned for legal numbering; the whole thing ran on one GPU in about 14 hours of training; and the "
               "evaluation is deliberately strict (baselines first, decontamination, dev-only model selection), which "
-              "is how we found a label leak in one benchmark task.")
+              "is how we found a label leak in one benchmark task. Then hand over to Chirayu for the system design.")
 title(s, "Novelty and\ncontributions", 0.55, 1.15, 5.2, 1.9, size=48)
 text(s, "Five things this project contributes beyond the existing work.", 0.55, 3.15, 4.6, 0.8, size=12.5)
 discs(s)
@@ -265,20 +265,8 @@ title(s, "System architecture", 0.55, 0.95, 9, 1.0, size=46)
 text(s, "Six stages, each closed by a gate that must pass before the next starts.", 0.55, 1.85, 9, 0.5, size=12.5)
 picture(s, f"{FIG}/fig_pipeline.png", 0.9, 2.55, 11.5, 4.5, frame=False, fit="fit")
 
-# 9. Model architecture
-s = new_slide("Presenter: Chirayu. A LLaMA-style decoder at GPT-2-small scale: 12 layers, width 768, 12 heads. "
-              "RMSNorm before each sub-layer, rotary positions, SwiGLU feed-forward, and the output layer shares "
-              "weights with the embedding. 109.5M parameters.")
-title(s, "Model\narchitecture", 0.55, 1.15, 5, 1.9, size=48)
-text(s, "A decoder-only Transformer written in PyTorch, 109.5M parameters.", 0.55, 3.1, 5, 0.6, size=12.5)
-item(s, 0.55, 3.9, 5.6, "Shape", "12 layers · width 768 · 12 heads of 64 · SwiGLU 2,048 · vocab 32,000")
-item(s, 0.55, 5.0, 5.6, "Design choices", "Pre-RMSNorm, rotary positions (RoPE), tied input/output embeddings, "
-                                          "no biases, bf16 training")
-picture(s, f"{FIG}/fig_model.png", 7.3, 0.85, 4.7, 6.3, frame=True, fit="fit")
-icon(s, "hourglass", 6.95, 6.4, h=0.8)
-
-# 10. Data pipeline
-s = new_slide("Presenter: Janya. Sources: Supreme Court and High Court judgments from the AWS Open Data Registry "
+# 9. Data pipeline
+s = new_slide("Presenter: Chirayu. Sources: Supreme Court and High Court judgments from the AWS Open Data Registry "
               "(CC-BY-4.0) and FineWeb-Edu. PDFs are extracted with PyMuPDF, cleaned, filtered for OCR noise, "
               "deduplicated exactly and with MinHash, and decontaminated against every IL-TUR test document. "
               "1,000 documents per legal source are held out for validation before tokenisation.")
@@ -292,8 +280,8 @@ for i, (h, b) in enumerate([("Extraction and cleaning", "PyMuPDF, header/footer 
                             ("Decontamination", "Drop a document if over 5% of its 13-word shingles appear in IL-TUR/IN-Abs evaluation text")]):
     item(s, 0.55 + i * 4.2, 5.75, 4.0, h, b, hsize=12, bsize=10)
 
-# 11. Tokenizer
-s = new_slide("Presenter: Manasvini. We trained our own byte-level BPE on 2 GB of text, half legal and half web. "
+# 10. Tokenizer
+s = new_slide("Presenter: Chirayu. We trained our own byte-level BPE on 2 GB of text, half legal and half web. "
               "Two variants were compared; keeping numbers as chunks of up to three digits with their leading "
               "space made legal text 6% shorter (1.375 vs 1.466 tokens per word), so section numbers like 302 are "
               "a single token. Ten special tokens mark documents and tasks.")
@@ -310,6 +298,18 @@ item(s, 6.4, 4.3, 6.3, "Special tokens", "<|endoftext|>, <|pad|>, <|sep|>, four 
                                          "(ids 0–7) for pretraining and fine-tuning.")
 item(s, 6.4, 5.6, 6.3, "Checks (Gate 2)", "Zero round-trip failures on 1,000 documents; common legal words "
                                           "(Section, appellant, respondent, IPC) are single tokens.")
+
+# 11. Model architecture
+s = new_slide("Presenter: Chirayu. A LLaMA-style decoder at GPT-2-small scale: 12 layers, width 768, 12 heads. "
+              "RMSNorm before each sub-layer, rotary positions, SwiGLU feed-forward, and the output layer shares "
+              "weights with the embedding. 109.5M parameters.")
+title(s, "Model\narchitecture", 0.55, 1.15, 5, 1.9, size=48)
+text(s, "A decoder-only Transformer written in PyTorch, 109.5M parameters.", 0.55, 3.1, 5, 0.6, size=12.5)
+item(s, 0.55, 3.9, 5.6, "Shape", "12 layers · width 768 · 12 heads of 64 · SwiGLU 2,048 · vocab 32,000")
+item(s, 0.55, 5.0, 5.6, "Design choices", "Pre-RMSNorm, rotary positions (RoPE), tied input/output embeddings, "
+                                          "no biases, bf16 training")
+picture(s, f"{FIG}/fig_model.png", 7.3, 0.85, 4.7, 6.3, frame=True, fit="fit")
+icon(s, "hourglass", 6.95, 6.4, h=0.8)
 
 # 12. Pretraining
 s = new_slide("Presenter: Chirayu. The mixture is 52% web and 48% legal, so legal text is seen about 2.7 times. "
@@ -335,7 +335,7 @@ icon(s, "hourglass", 12.0, 6.2, h=0.85)
 s = new_slide("Presenter: Chirayu. Validation loss fell at every evaluation with no spikes: 2.32 on held-out legal "
               "text and 3.37 on web text. The knowledge probe gets 27 of 30 legal fill-in-the-blank questions right. "
               "After extension, the model is better on the second half of a 2,048-token window than the first, so "
-              "it really uses the longer context.")
+              "it really uses the longer context. Then hand over to Janya for fine-tuning and the task results.")
 title(s, "Results:\npretraining", 0.55, 0.95, 5, 1.7, size=44)
 picture(s, f"{FIG}/fig_training_curves.png", 0.55, 2.75, 6.5, 3.45, frame=True, fit="fit")
 picture(s, f"{FIG}/fig_context.png", 7.35, 2.75, 5.4, 3.45, frame=True, fit="fit")
@@ -346,7 +346,7 @@ for i, (h, b) in enumerate([("Legal loss 2.32", "perplexity 10.2, 0.76 bits/byte
     item(s, 0.55 + i * 4.2, 6.4, 4.0, h, b, hsize=11.5, bsize=9.5)
 
 # 14. Fine-tuning
-s = new_slide("Presenter: Manasvini. Each task adds a small head and a task token to the pretrained model. Baselines "
+s = new_slide("Presenter: Janya. Each task adds a small head and a task token to the pretrained model. Baselines "
               "came first: TF-IDF with logistic regression, word-feature taggers and TextRank. Fine-tuning uses "
               "AdamW at 5e-5 with early stopping, and each task keeps the run with the best dev score, never the "
               "best test score.")
@@ -361,7 +361,7 @@ item(s, 9.0, 4.4, 3.9, "Training", "AdamW 5e-5 (head ×10), 5% warmup, early sto
 item(s, 9.0, 5.7, 3.9, "Model choice", "Best dev score only; test sets never used to choose.", hsize=12, bsize=10)
 
 # 15. Results: tasks
-s = new_slide("Presenter: Manasvini. Entities are the strongest: 45.3 strict F1, 19 points above the baseline and 3.3 "
+s = new_slide("Presenter: Janya. Entities are the strongest: 45.3 strict F1, 19 points above the baseline and 3.3 "
               "below InLegalBERT+CRF. Roles beat the baseline but trail the best model. On IPC sections we beat the "
               "published number but not our own baseline, because section numbers leak into the facts. Headnotes "
               "are fluent but slightly below TextRank on ROUGE, which rewards copying.")
