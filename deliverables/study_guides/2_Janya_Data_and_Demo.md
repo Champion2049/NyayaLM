@@ -1,28 +1,28 @@
 # Study Guide: Janya Billa (Data and Demo)
 
-Your part: the problem and objectives, the data pipeline (download, extraction, cleaning, deduplication, decontamination and splits), the demo, and the conclusion and future scope. Your slides: **14–18**, in one block. You take over from Chirayu after slide 13 and present the last block, ending with the thank-you slide and questions. Slides 14 and 15 cover work Manasvini built; her guide has the details.
+Your part: the problem and objectives, the data pipeline (download, extraction, cleaning, deduplication, decontamination and splits), the demo, and the conclusion and future scope. Your slides: **15–19**, in one block. You take over from Chirayu after slide 14 and present the last block, ending with the thank-you slide and questions. Slides 15 and 16 cover work Manasvini built; her guide has the details.
 
 ## Part A. Your slides, explained
 
-### Slide 14: Methodology: fine-tuning on IL-TUR
+### Slide 15: Methodology: fine-tuning on IL-TUR
 **On the slide:** the input formats for the four tasks; baselines; training; model choice.
 
 **What to say:** "For each task we start from the pretrained model, put a task token at the start, and add a small output layer. For roles, the input is the sentence with its neighbours, and the last token is classified into 13 roles. For entities, a causal model can't see the right-hand context, so we feed each chunk twice and tag the second copy, which can see the whole first copy. For IPC sections, we read the last 2,047 tokens of the facts and predict 100 sections at once. For headnotes, the model reads the start and end of the judgment and writes the headnote. Before any of this we built simple baselines: TF-IDF with logistic regression, a word-feature tagger and TextRank. We chose every setting on the development set; the test set was used only once."
 
-### Slide 15: Results: downstream tasks
+### Slide 16: Results: downstream tasks
 **On the slide:** grouped bar chart and four takeaways.
 
 **What to say:** "Entities are our strongest result: 45.3, almost 19 points above the baseline and only 3.3 below a model built on InLegalBERT. On roles we beat the baseline, 43.2 against 40.1, but the best published model is at 69; our model overfits after two epochs. On IPC sections we beat the published 28.1 but not our own keyword baseline at 40.5; we found that in 7% of labels the section number is written in the facts, which a keyword model can just read. On headnotes we get ROUGE-L 0.260 against 0.281 for TextRank; ROUGE rewards copying sentences, and our headnotes are fluent but can contain errors. Now let me show you the demo."
 
-### Slide 16: Demo
+### Slide 17: Demo
 **On the slide:** two screenshots (entities, IPC sections).
 
 **What to say:** Either run the live demo (see the Demo Guide) or describe the screenshots: "You paste a judgment or upload a PDF and press Analyse. In under ten seconds NyayaLM colours each sentence by its role, highlights entities like judges, courts and statutes, ranks the likely IPC sections, and can draft a headnote. Every tab shows that model's measured test score, so the user knows how much to trust it."
 
-### Slide 17: Conclusion
+### Slide 18: Conclusion
 **What to say:** "Three conclusions. One: it works from scratch: 109.5 million parameters, our own tokenizer, 2.4 billion tokens, all on one GPU. Two: it is useful for finding structure: 45.3 F1 on entities, close to the InLegalBERT-based model at 48.6. Three: generation needs care: headnotes are fluent but can get facts wrong, so we label them as drafts."
 
-### Slide 18: Future scope
+### Slide 19: Future scope
 **What to say:** "Next steps: give the role model the whole document as context and add a CRF layer for entities; check headnotes for faithfulness; use more High Court data and Indian-language judgments; and let users ask fixed, checkable questions about a judgment, answered by the task models. Thank you; we're happy to take questions."
 
 ## Part B. Deep dive: the data pipeline

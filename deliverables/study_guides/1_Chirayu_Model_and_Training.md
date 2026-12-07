@@ -1,35 +1,46 @@
 # Study Guide: Chirayu Nilesh Chaudhari (Model and Training)
 
-Your part: the model architecture, the training loop, pretraining, context extension, and Gates 3 to 5. Your slides: **8–13**, in one block. You take over from Manasvini after slide 7, present the middle block, then hand over to Janya after slide 13. Slides 9 and 10 cover work Janya and Manasvini built; their guides have the details.
+Your part: the tasks and evaluation plan, the model architecture, the training loop, pretraining, context extension, and Gates 3 to 5. Your slides: **8–14**, in one block. You take over from Manasvini after slide 7 (system architecture), open with tasks and evaluation on slide 8, present the middle block, then hand over to Janya after slide 14. Slides 8 to 11 cover work Janya and Manasvini built; their guides have the details.
 
 ## Part A. Your slides, explained
 
-### Slide 8: System architecture
-**On the slide:** the six-stage pipeline diagram.
+### Slide 8: Methodology: tasks and evaluation
+**On the slide:** a table of the four IL-TUR tasks (output, data, metric) and three evaluation rules.
 
-**What to say:** Walk left to right. "Raw judgments go through the data pipeline, then the tokenizer, then pretraining at 1,024 tokens, then context extension to 2,048. That one model is then fine-tuned four times, once per task, and the four task models power the demo. Each stage ends with a gate, a test that must pass before the next stage starts. For example, the model had to memorise a single batch perfectly before we spent 13 hours of GPU time on it."
+**What to say (about 60 s):** "Thanks, Manasvini. Before training anything, we fixed how we would measure it. We use four IL-TUR tasks. Rhetorical roles: label every sentence with one of 13 roles, scored by macro-F1. Legal entities: find spans of 12 entity types, scored by strict macro-F1, where a span counts only if its type and both boundaries are exact. Statute identification: predict which of 100 IPC sections apply from the case facts. And headnotes: write the summary of a judgment, scored by ROUGE. Each task has a public, human-labelled test set and a published best score. We followed three rules. Baselines first: a simple non-neural model for every task, so we know what the neural model adds. Clean test sets: any training document that shares more than 5% of its 13-word shingles with test text is removed. And all choices, epochs, thresholds and settings, are made on dev data, never on test."
 
-### Slide 9: Methodology: data pipeline
+**If asked "why macro-F1?":** it averages the F1 of each class, so rare classes such as overruled precedent count as much as common ones.
+
+**Lead-in to slide 9:** "Now the data we built it on."
+
+### Slide 9: Data description
+**On the slide:** a table of the five datasets (source and licence, documents, words, tokens, what each is used for) and three key numbers.
+
+**What to say:** "Here is the data we used. Three sources for pretraining: Supreme Court judgments from 1950 onwards and a random sample of High Court judgments from 25 courts, both PDFs from the AWS Open Data Registry under CC-BY-4.0, plus FineWeb-Edu, a filtered set of educational web pages, for general English. After the pipeline we keep 35,026 Supreme Court and 101,739 High Court judgments, with another 1,000 of each held out for validation. That is 1.68 billion training tokens, about a quarter of them legal. Two labelled sources are used for the tasks: IL-TUR for roles, entities and IPC sections, and IN-Abs for headnotes. Their 23,675 dev and test documents were downloaded first, so we could remove any overlap from the pretraining data. Next, how we cleaned it."
+
+**If asked why web text at all:** legal data alone is too small for 2.4 billion tokens, and web text keeps the model's general English good. **Why only a sample of High Courts?** The full collection (17.8 million judgments) is far more than one GPU can train on in a night.
+
+### Slide 10: Methodology: data pipeline
 **On the slide:** the funnel for Supreme Court and High Court documents; three bullet items.
 
 **What to say:** "Our data comes from the Supreme Court and High Court judgment collections on the AWS Open Data Registry, licensed CC-BY-4.0, plus FineWeb-Edu for general English. For judgments we extract text from the PDFs with PyMuPDF, remove page numbers and running headers, and rebuild paragraphs. We drop scanned, short and non-English documents and documents full of OCR errors. Then we remove exact duplicates with SHA-1 hashes and near-duplicates with MinHash. Finally, decontamination: we drop any document whose 13-word sequences overlap more than 5% with any test document of the benchmarks, so the model can't have seen test answers. Of 43,502 Supreme Court documents, 36,026 remain; of 116,607 High Court documents, 102,739. That gives 1.68 billion training tokens. Next, the tokenizer we trained on this data."
 
-### Slide 10: Methodology: tokenizer
+### Slide 11: Methodology: tokenizer
 **On the slide:** fertility table, why grouped digits, special tokens, checks.
 
 **What to say:** "We trained our own byte-level BPE tokenizer with 32,000 tokens, on 2 GB of our corpus, half legal and half web. Byte-level means it can encode any text without unknown tokens. We compared two versions. One splits every digit separately; the other keeps numbers in groups of up to three digits with their leading space. On legal text the grouped version needs 1.375 tokens per word against 1.466, 6% fewer, and 'Section 302' becomes two tokens instead of five. So the same window holds more of a judgment. We added special tokens for document boundaries, separators and the four tasks. It reproduces 1,000 test documents exactly."
 
-### Slide 11: Model architecture
+### Slide 12: Model architecture
 **On the slide:** the decoder diagram; shape and design choices.
 
 **What to say:** "It's a decoder-only Transformer, the same family as GPT, with the block design from LLaMA. Tokens become 768-dimensional vectors and pass through 12 identical blocks. Each block has two parts: causal self-attention with 12 heads, where each token looks at the tokens before it, and a SwiGLU feed-forward layer. Before each part we normalise with RMSNorm, and each part's output is added back to its input (a residual connection). Positions are encoded with rotary embeddings. At the end, the output layer shares its weights with the input embedding. 109.5 million parameters, about the size of GPT-2 small."
 
-### Slide 12: Methodology: pretraining
+### Slide 13: Methodology: pretraining
 **On the slide:** settings table; safety checks; the run; context extension.
 
 **What to say:** "We trained on 2.4 billion tokens: 52% web text and 48% legal, so the model sees each legal document about 2.7 times. Each optimisation step uses half a million tokens: 8 sequences of 1,024 tokens, accumulated 64 times. AdamW, learning rate warming up to 6e-4 and decaying on a cosine curve to 6e-5, bfloat16. Before the real run we did three safety checks: an overfit test, a 42-million-parameter dry run, and killing and resuming the dry run to prove resume is exact. The real run took 13 hours at 46,800 tokens per second. Then context extension: 381 more steps on 2,048-token windows of legal text only."
 
-### Slide 13: Results: pretraining
+### Slide 14: Results: pretraining
 **On the slide:** the loss curve, the context-extension bar chart, three key numbers.
 
 **What to say:** "Validation loss fell at every evaluation, with no spikes. Final loss on held-out judgments is 2.32 nats per token, a perplexity of 10.2, while web text is 3.37: legal text is more predictable. On 30 legal fill-in-the-blank questions, like 'Theft is punishable under Section ___', the model picks the right answer 27 times; chance is 25%. On the right: before extension, the model fell apart past position 1,024 (loss 3.63). After extension, the second half of a window is actually easier than the first (2.19 against 2.29), which proves it uses the longer context. Janya will now show how we fine-tuned it and what it achieved."

@@ -1,6 +1,6 @@
 # Study Guide: Manasvini Kandikonda (Tokenizer, Tasks and Evaluation)
 
-Your part: the literature survey and research gaps, the tokenizer, the four downstream tasks with their baselines and fine-tuning, and the results analysis. Your slides: **1–7**, in one block. You open the talk and present the first block, then hand over to Chirayu after slide 7.
+Your part: the literature survey and research gaps, the tokenizer, the four downstream tasks with their baselines and fine-tuning, and the results analysis. Slide 7 (system architecture) covers the whole pipeline; Chirayu's guide has the details behind each stage. Your slides: **1–7**, in one block. You open the talk and present the first block, then hand over to Chirayu after slide 7.
 
 ## Part A. Your slides, explained
 
@@ -41,12 +41,12 @@ Your part: the literature survey and research gaps, the tokenizer, the four down
 
 **If asked "what is actually new?":** No one had trained an Indian legal language model from scratch and measured it against the benchmark; and our evaluation found a leak in the LSI task.
 
-### Slide 7: Methodology: tasks and evaluation
-**On the slide:** a table of the four IL-TUR tasks (output, data, metric) and three evaluation rules.
+### Slide 7: System architecture
+**On the slide:** the six-stage pipeline diagram.
 
-**What to say (about 60 s):** "Before training anything, we fixed how we would measure it. We use four IL-TUR tasks. Rhetorical roles: label every sentence with one of 13 roles, scored by macro-F1. Legal entities: find spans of 12 entity types, scored by strict macro-F1, where a span counts only if its type and both boundaries are exact. Statute identification: predict which of 100 IPC sections apply from the case facts. And headnotes: write the summary of a judgment, scored by ROUGE. Each task has a public, human-labelled test set and a published best score. We followed three rules. Baselines first: a simple non-neural model for every task, so we know what the neural model adds. Clean test sets: any training document that shares more than 5% of its 13-word shingles with test text is removed. And all choices, epochs, thresholds and settings, are made on dev data, never on test."
+**What to say:** Walk left to right. "Raw judgments go through the data pipeline, then the tokenizer, then pretraining at 1,024 tokens, then context extension to 2,048. That one model is then fine-tuned four times, once per task, and the four task models power the demo. Each stage ends with a gate, a test that must pass before the next stage starts. For example, the model had to memorise a single batch perfectly before we spent 13 hours of GPU time on it."
 
-**If asked "why macro-F1?":** it averages the F1 of each class, so rare classes such as overruled precedent count as much as common ones.
+**If asked about a stage:** Chirayu covers each one in detail on the next slides (data, tokenizer, model, pretraining); Janya covers fine-tuning and the demo.
 
 **Handover:** "Chirayu will now take you through how we built it."
 

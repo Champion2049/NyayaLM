@@ -23,10 +23,10 @@ The talk is split into three blocks. Each person presents one block from start t
 
 | Block | Presenter | Slides | Topic | Time |
 |---|---|---|---|---|
-| 1 | Manasvini | 1–7 | Title, why judgments, problem and objectives, literature survey, research gaps, novelty, tasks and evaluation | about 5 min |
-| 2 | Chirayu | 8–13 | System architecture, data pipeline, tokenizer, model, pretraining, pretraining results | about 5 min |
-| 3 | Janya | 14–18 | Fine-tuning, task results, demo, conclusion, future scope | about 5 min |
-| – | All | 19–20 | References (show briefly), thank you and questions | – |
+| 1 | Manasvini | 1–7 | Title, why judgments, problem and objectives, literature survey, research gaps, novelty, system architecture | about 5 min |
+| 2 | Chirayu | 8–14 | Tasks and evaluation, data description, data pipeline, tokenizer, model, pretraining, pretraining results | about 5 min |
+| 3 | Janya | 15–19 | Fine-tuning, task results, demo, conclusion, future scope | about 5 min |
+| – | All | 20–21 | References (show briefly), thank you and questions | – |
 
 | Slide | Title | Presenter |
 |---|---|---|
@@ -36,24 +36,25 @@ The talk is split into three blocks. Each person presents one block from start t
 | 4 | Literature survey | Manasvini |
 | 5 | Research gaps | Manasvini |
 | 6 | Novelty and contributions | Manasvini |
-| 7 | Methodology: tasks and evaluation | Manasvini |
-| 8 | System architecture | Chirayu |
-| 9 | Methodology: data pipeline | Chirayu |
-| 10 | Methodology: tokenizer | Chirayu |
-| 11 | Model architecture | Chirayu |
-| 12 | Methodology: pretraining | Chirayu |
-| 13 | Results: pretraining | Chirayu |
-| 14 | Methodology: fine-tuning on IL-TUR | Janya |
-| 15 | Results: downstream tasks | Janya |
-| 16 | Demo | Janya |
-| 17 | Conclusion | Janya |
-| 18 | Future scope | Janya |
-| 19 | References | (show briefly, no talk) |
-| 20 | Thank you | All |
+| 7 | System architecture | Manasvini |
+| 8 | Methodology: tasks and evaluation | Chirayu |
+| 9 | Data description | Chirayu |
+| 10 | Methodology: data pipeline | Chirayu |
+| 11 | Methodology: tokenizer | Chirayu |
+| 12 | Model architecture | Chirayu |
+| 13 | Methodology: pretraining | Chirayu |
+| 14 | Results: pretraining | Chirayu |
+| 15 | Methodology: fine-tuning on IL-TUR | Janya |
+| 16 | Results: downstream tasks | Janya |
+| 17 | Demo | Janya |
+| 18 | Conclusion | Janya |
+| 19 | Future scope | Janya |
+| 20 | References | (show briefly, no talk) |
+| 21 | Thank you | All |
 
-The two handovers are at the end of slide 7 (Manasvini to Chirayu) and slide 13 (Chirayu to Janya). The presentation split does not follow who built what: you may present a part someone else built, so read that person's guide for the details behind your slides. Target about 45 seconds per slide, about 15 minutes in total. The speaker notes in the PowerPoint file repeat the key points for each slide.
+The two handovers are at the end of slide 7 (Manasvini to Chirayu) and slide 14 (Chirayu to Janya). The presentation split does not follow who built what: you may present a part someone else built, so read that person's guide for the details behind your slides. Target about 45 seconds per slide, about 15 minutes in total. The speaker notes in the PowerPoint file repeat the key points for each slide.
 
-The handover lines are: "Chirayu will now take you through how we built it." (end of slide 7) and "Janya will now show how we fine-tuned it and what it achieved." (end of slide 13).
+The handover lines are: "Chirayu will now take you through how we built it." (end of slide 7) and "Janya will now show how we fine-tuned it and what it achieved." (end of slide 14).
 
 ## 3. Key ideas, explained simply
 

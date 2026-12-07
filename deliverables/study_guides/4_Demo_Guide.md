@@ -1,6 +1,6 @@
 # Demo Guide: Running and Presenting the NyayaLM Demo
 
-Presenter: **Janya** (slide 16). Chirayu runs the laptop if Janya is speaking from the front. Plan for **2 to 3 minutes**. Always keep the screenshots on slide 16 as the fallback.
+Presenter: **Janya** (slide 17). Chirayu runs the laptop if Janya is speaking from the front. Plan for **2 to 3 minutes**. Always keep the screenshots on slide 17 as the fallback.
 
 ## 1. Set up (the day before)
 
@@ -35,7 +35,7 @@ python demo/app.py
 - [ ] Demo running; browser tab open on "Analyse a judgment"; zoom at 110–125% so the back row can read it.
 - [ ] Other GPU programs closed (games, training jobs).
 - [ ] The example "Supreme Court: criminal appeal" is loaded in the text box (it loads by default).
-- [ ] Slide 16 screenshots ready in case anything fails.
+- [ ] Slide 17 screenshots ready in case anything fails.
 
 ## 3. Demo script
 
@@ -78,7 +78,7 @@ On the Supreme Court example, the IPC tab shows sections below the threshold onl
 | "CUDA out of memory" | Close other GPU programs; or run on the CPU: python demo/app.py --device cpu (headnote: set beam to 1) |
 | A tab says the model isn't trained yet | Run python src/install_weights.py again; check runs/ft/<task>/model.pt exists |
 | Very slow | You're probably on the CPU; use beam 1 for the headnote, or move to the screenshots |
-| Anything else | Say "Let me show you the results we captured" and go to slide 16 |
+| Anything else | Say "Let me show you the results we captured" and go to slide 17 |
 
 ## 6. Questions during the demo
 
